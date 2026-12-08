@@ -167,10 +167,11 @@ func DefaultPath() string {
 	return filepath.Join(dir, "sqlterm", "config.json")
 }
 func Load(path string) (Config, error) {
+	const defaultLanguage = "es"
 	var c Config
 	b, err := os.ReadFile(path)
 	if os.IsNotExist(err) {
-		return c, nil
+		return Config{Language: defaultLanguage}, nil
 	}
 	if err != nil {
 		return c, err
@@ -179,7 +180,11 @@ func Load(path string) (Config, error) {
 	if err != nil {
 		return c, fmt.Errorf("config: %w", err)
 	}
-	if c.Language != "" && c.Language != "en" && c.Language != "es" {
+	switch c.Language {
+	case "":
+		c.Language = defaultLanguage
+	case "en", defaultLanguage:
+	default:
 		return c, fmt.Errorf("config: language must be en or es")
 	}
 	if c.ConfirmExecution != "" && c.ConfirmExecution != "production" && c.ConfirmExecution != "all" {

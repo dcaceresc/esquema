@@ -393,7 +393,7 @@ La forma del cursor intenta cambiar de bloque en NORMAL y VISUAL a barra en INSE
 
 ### Idioma
 
-**Espacio u i** ofrece **Language / Idioma**. Los mensajes técnicos del motor, el SQL, los identificadores y los valores no se traducen.
+Esquema usa español por defecto. Pulsa **Espacio u i** para elegir otro idioma. La elección se guarda en la configuración. Los mensajes técnicos del motor, el SQL, los identificadores y los valores no se traducen.
 
 ## Atajos
 
