@@ -1,0 +1,90 @@
+name: CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  unit:
+    env:
+      NVIM_VERSION: v0.12.6
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+      - name: Install Neovim on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --retry 3 --output nvim-linux-x86_64.tar.gz \
+            "https://github.com/neovim/neovim/releases/download/$NVIM_VERSION/nvim-linux-x86_64.tar.gz"
+          echo '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87  nvim-linux-x86_64.tar.gz' | sha256sum --check
+          tar -xzf nvim-linux-x86_64.tar.gz
+          echo "$RUNNER_TEMP/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
+      - name: Install Neovim on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'nvim-win64.zip'
+          Invoke-WebRequest -Uri "https://github.com/neovim/neovim/releases/download/$env:NVIM_VERSION/nvim-win64.zip" -OutFile $archive
+          if ((Get-FileHash -Path $archive -Algorithm SHA256).Hash -ne '4e12b7103b601ffc8f25954b4da100f339faa73dccb69a5b135e897fa3d893ed') {
+            throw 'Neovim archive SHA256 does not match'
+          }
+          Expand-Archive -Path $archive -DestinationPath $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP 'nvim-win64/bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Verify Neovim is available
+        if: runner.os == 'Linux' || runner.os == 'Windows'
+        run: nvim --version
+      - run: go test ./...
+      - run: go vet ./...
+      - run: go build ./cmd/esquema
+      - if: runner.os == 'Linux'
+        run: go test -race ./...
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: esquema_test
+          POSTGRES_DB: esquema_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: esquema_test
+          MYSQL_DATABASE: esquema_test
+          MYSQL_ROOT_HOST: '%'
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -psqlterm_test"
+          --health-interval 10s --health-timeout 5s --health-retries 20
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Esquema_Test_123!
+        ports: ['1433:1433']
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Esquema_Test_123!' -C -Q 'SELECT 1'"
+          --health-interval 10s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+      - run: go test ./internal/db -run TestIntegration -v -count=1 -timeout=5m
+        env:
+          ESQUEMA_TEST_SQLSERVER_PROFILE: '{"host":"localhost","port":1433,"database":"master","user":"sa","tls":"insecure"}'
+          ESQUEMA_TEST_SQLSERVER_PASSWORD: Esquema_Test_123!
+          ESQUEMA_TEST_MYSQL_PROFILE: '{"host":"localhost","port":3306,"database":"esquema_test","user":"root","tls":"disable"}'
+          ESQUEMA_TEST_MYSQL_PASSWORD: esquema_test
+          ESQUEMA_TEST_POSTGRES_PROFILE: '{"host":"localhost","port":5432,"database":"esquema_test","user":"postgres","tls":"disable"}'
+          ESQUEMA_TEST_POSTGRES_PASSWORD: esquema_test

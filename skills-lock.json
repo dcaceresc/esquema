@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "database-optimizer": {
+      "commit": "c191c42cb7eb0fdfc07d6492baf7d40dc88f8526",
+      "computedHash": "c38fd9a55aa0f8c67eb9a5f9eb717acde383d87b21e11f3d8c6bdadd8721901c",
+      "skillPath": "skills/database-optimizer/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "go-concurrency-review": {
+      "commit": "e25b517bbd0c11db35f75a83a14f18848c1abdb0",
+      "computedHash": "12055f09eb1eb9e59cc7b9ed445dfeaf3d57e2d4be286676d67486eb152d8ce7",
+      "skillPath": "skills/(safety)/go-concurrency-review/SKILL.md",
+      "source": "eduardo-sl/go-agent-skills",
+      "sourceType": "github"
+    },
+    "go-database": {
+      "commit": "e25b517bbd0c11db35f75a83a14f18848c1abdb0",
+      "computedHash": "08350f524a8eb99c43ebc1bb6fd0f62184a7daa02e7f1dd5d1322b315b94e514",
+      "skillPath": "skills/(data)/go-database/SKILL.md",
+      "source": "eduardo-sl/go-agent-skills",
+      "sourceType": "github"
+    },
+    "go-performance-review": {
+      "commit": "e25b517bbd0c11db35f75a83a14f18848c1abdb0",
+      "computedHash": "34bf752340fb2963eb6905470a0a18d6c5bc63fe7e290d66864dd504afffaad6",
+      "skillPath": "skills/(safety)/go-performance-review/SKILL.md",
+      "source": "eduardo-sl/go-agent-skills",
+      "sourceType": "github"
+    },
+    "go-troubleshooting": {
+      "commit": "e25b517bbd0c11db35f75a83a14f18848c1abdb0",
+      "computedHash": "53949cbc64fe39d58e97b68fad2d7247c76bc9756ca8556acee1d8e8d779772b",
+      "skillPath": "skills/(safety)/go-troubleshooting/SKILL.md",
+      "source": "eduardo-sl/go-agent-skills",
+      "sourceType": "github"
+    },
+    "golang-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "e3bbc199e6f2019880f160e09a2791507fdf2c6f68aed657912759b712cf7b71",
+      "skillPath": "skills/golang-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "golang-testing": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "e47545b619c06e97a9617cc00e7979e2b45016ba474d04eebb2945acb046ab3d",
+      "skillPath": "skills/golang-testing/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "vhs-terminal-recorder": {
+      "commit": "8e232f001fff3590b1420f2236923137ddc05bfe",
+      "computedHash": "b860763a4a3cd9957f017d48fb7590514b30c711ea83d5aea2a4e76ccdb073c9",
+      "skillPath": "vhs-terminal-recorder/SKILL.md",
+      "source": "tmchow/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

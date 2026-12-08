@@ -1,0 +1,47 @@
+{
+  "theme": "tokyo-night",
+  "language": "es",
+  "editor": {"word_wrap": false, "line_numbers": true},
+  "folders": ["DEV", "QA", "PROD"],
+  "profiles": [
+    {
+      "name": "SQL Server local",
+      "folder": "DEV",
+      "engine": "sqlserver",
+      "host": "localhost",
+      "port": 1433,
+      "database": "master",
+      "user": "sa",
+      "encrypt": true,
+      "trust_server_certificate": true
+    },
+    {
+      "name": "PostgreSQL local",
+      "folder": "DEV",
+      "engine": "postgres",
+      "host": "localhost",
+      "port": 5432,
+      "database": "postgres",
+      "user": "postgres",
+      "encrypt": false
+    },
+    {
+      "name": "MySQL local",
+      "folder": "DEV",
+      "engine": "mysql",
+      "host": "localhost",
+      "port": 3306,
+      "database": "app",
+      "user": "root",
+      "encrypt": false
+    }
+  ],
+  "history": false,
+  "save_workspace": true,
+  "recover_drafts": false,
+  "diagnostic_log": "summary",
+  "keys": {
+    "run": "Ctrl-E",
+    "apply": "F12"
+  }
+}

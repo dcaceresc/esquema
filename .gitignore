@@ -1,0 +1,7 @@
+.cache/
+dist/
+*.exe
+.codegraph/
+config.local.json
+# Local AI runtime state
+.atl/
