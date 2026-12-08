@@ -185,7 +185,7 @@ func TestResponsiveLayoutPreservesSQLAndLoadsLegacyConfig(t *testing.T) {
 		for _, panel := range []struct {
 			key   tcell.Key
 			title string
-		}{{tcell.KeyF4, "> Objects"}, {tcell.KeyTab, "> Editor"}, {tcell.KeyTab, "> Results"}} {
+		}{{tcell.KeyF4, "> Objetos"}, {tcell.KeyTab, "> Editor"}, {tcell.KeyTab, "> Resultados"}} {
 			dispatch(u, panel.key, 0)
 			u.app.ForceDraw()
 			text := screenText(s)

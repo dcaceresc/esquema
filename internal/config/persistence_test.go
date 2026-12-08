@@ -29,3 +29,32 @@ func TestPersistenceSettingsRetainDefaultsAndRespectOptOut(t *testing.T) {
 		t.Fatal("accepted an unknown diagnostic log mode")
 	}
 }
+
+func TestLoadLanguage(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		json string
+		want string
+	}{
+		{name: "missing file", want: "es"},
+		{name: "missing language", json: `{}`, want: "es"},
+		{name: "empty language", json: `{"language":""}`, want: "es"},
+		{name: "explicit English", json: `{"language":"en"}`, want: "en"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.json")
+			if test.json != "" {
+				if err := os.WriteFile(path, []byte(test.json), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			cfg, err := Load(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if cfg.Language != test.want {
+				t.Errorf("language = %q; want %q", cfg.Language, test.want)
+			}
+		})
+	}
+}

@@ -52,7 +52,7 @@ func folderGroupForm(t *testing.T, u *UI) (*tview.Form, *tview.InputField, *tvie
 
 func TestConnectionFolderGroupMove(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
-	initial := []byte(`{"folders":["QA","QA/Existing","DEV/API","DEV/Empty"],"folder_colors":{"DEV":"green","DEV/API":"purple","DEV/Empty":"blue"},"profiles":[{"name":"Main","engine":"postgres","host":"db","user":"u","folder":"DEV/API","credential_id":"saved"}],"confirm_execution":"all"}`)
+	initial := []byte(`{"language":"en","folders":["QA","QA/Existing","DEV/API","DEV/Empty"],"folder_colors":{"DEV":"green","DEV/API":"purple","DEV/Empty":"blue"},"profiles":[{"name":"Main","engine":"postgres","host":"db","user":"u","folder":"DEV/API","credential_id":"saved"}],"confirm_execution":"all"}`)
 	if err := os.WriteFile(path, initial, 0600); err != nil {
 		t.Fatal(err)
 	}

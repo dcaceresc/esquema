@@ -393,7 +393,7 @@ The cursor shape tries to switch from a block in NORMAL and VISUAL to a bar in I
 
 ### Language
 
-**Space u i** opens **Language / Idioma**. Technical messages from the database engine, SQL, identifiers, and values are not translated.
+Esquema defaults to Spanish. Press **Space u i** to choose another language. Your choice is saved in the configuration. Technical messages from the database engine, SQL, identifiers, and values are not translated.
 
 ## Shortcuts
 
