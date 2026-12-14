@@ -5,6 +5,7 @@ import (
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
+	"github.com/rivo/uniseg"
 )
 
 func (u *UI) leaderGroups() map[rune][]command {
@@ -39,8 +40,19 @@ func (u *UI) leaderGroups() map[rune][]command {
 }
 
 type leaderOverlay struct {
-	*tview.TextView
-	origin tview.Primitive
+	*tview.Box
+	origin    tview.Primitive
+	hints     []leaderHint
+	help      string
+	offset    int
+	maxOffset int
+}
+
+type leaderHint struct {
+	key         rune
+	label       string
+	group       bool
+	unavailable bool
 }
 
 func (u *UI) leaderMenu() {
@@ -60,31 +72,39 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 		{'c', "Editor"}, {'r', "Results"}, {'d', "Connections"}, {'s', "Catalog"},
 		{'f', "Files"}, {'b', "Tabs"}, {'u', "Settings"},
 	}
-	text := tview.NewTextView()
-	text.SetBorder(true)
-	current := initialGroup
-	title := " Space · Esc cancel · Backspace parent "
-	if initialGroup == 'r' {
-		title = " Results · Esc or Backspace cancel "
+	panel := &leaderOverlay{
+		Box:    tview.NewBox().SetBorder(true).SetTitleAlign(tview.AlignLeft),
+		origin: origin,
 	}
+	current := initialGroup
 	var entries []command
 	rebuild := func() {
 		entries = nil
-		text.Clear()
-		if current == initialGroup {
-			text.SetTitle(u.tr(title))
-		} else {
-			text.SetTitle(u.tr(" Space · Esc cancel · Backspace parent "))
+		panel.hints = panel.hints[:0]
+		panel.offset = 0
+		panel.maxOffset = 0
+		path := u.tr("Space")
+		if initialGroup == 'r' {
+			path += " › " + u.tr("Results")
 		}
-		if current == 0 {
-			for _, group := range rootGroups {
-				fmt.Fprintf(text, "%c  %s\n", group.key, u.tr(group.label))
+		for _, group := range rootGroups {
+			label := u.tr(group.label)
+			if current == 0 || initialGroup == 'r' && current == initialGroup && group.key == 'b' {
+				panel.hints = append(panel.hints, leaderHint{key: group.key, label: "+" + label, group: true})
 			}
-		} else {
-			entries = groups[current]
+			if current == group.key && current != initialGroup {
+				path += fmt.Sprintf(" › %c %s", group.key, label)
+			}
 		}
-		if initialGroup == 'r' && current == initialGroup {
-			fmt.Fprintf(text, "b  %s\n", u.tr("Tabs"))
+		panel.SetTitle(" " + path + " ")
+		panel.help = u.tr("Esc close")
+		if current != initialGroup {
+			panel.help += " · " + u.tr("Backspace back")
+		} else if initialGroup == 'r' {
+			panel.help = u.tr("Esc or Backspace to close")
+		}
+		if current != 0 {
+			entries = groups[current]
 		}
 		if current == initialGroup {
 			if cancel := byName["Cancel operation"]; cancel.Available() {
@@ -96,15 +116,13 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 			entries = append(entries, quit)
 		}
 		for _, c := range entries {
-			detail := ""
-			if c.Available != nil && !c.Available() {
-				detail = " · " + u.tr("Unavailable in this context")
-			}
-			fmt.Fprintf(text, "%c  %s%s\n", c.Key, u.tr(c.Name), detail)
+			panel.hints = append(panel.hints, leaderHint{
+				key: c.Key, label: u.tr(c.Name), unavailable: c.Available != nil && !c.Available(),
+			})
 		}
 	}
 	rebuild()
-	text.SetInputCapture(func(k *tcell.EventKey) *tcell.EventKey {
+	panel.SetInputCapture(func(k *tcell.EventKey) *tcell.EventKey {
 		switch k.Key() {
 		case tcell.KeyEscape:
 			u.leaderPanel = nil
@@ -116,6 +134,12 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 			}
 			current = initialGroup
 			rebuild()
+			return nil
+		case tcell.KeyUp:
+			panel.offset = max(0, panel.offset-1)
+			return nil
+		case tcell.KeyDown:
+			panel.offset = min(panel.maxOffset, panel.offset+1)
 			return nil
 		}
 		shiftedResultsCopy := current == 'r' && k.Rune() == 'Y' && k.Modifiers() == tcell.ModShift
@@ -142,12 +166,10 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 		}
 		return nil
 	})
-	u.style(text)
-	text.SetWrap(false)
-	u.leaderPanel = &leaderOverlay{TextView: text, origin: origin}
+	u.leaderPanel = panel
 }
 
-// drawLeader muestra las próximas teclas a la derecha sin cambiar el foco ni cubrir toda la sesión.
+// drawLeader muestra las próximas teclas en una lista a la derecha.
 func (u *UI) drawLeader(screen tcell.Screen) {
 	panel := u.leaderPanel
 	if panel == nil {
@@ -158,11 +180,58 @@ func (u *UI) drawLeader(screen tcell.Screen) {
 		return
 	}
 	width, height := screen.Size()
-	if width < 4 || height < 5 {
+	if width < 9 || height < 5 {
 		return
 	}
-	panelWidth := min(46, width/2)
-	panelHeight := min(14, height-4)
-	panel.SetRect(width-panelWidth, height-panelHeight-2, panelWidth, panelHeight)
+	const inset, labelOffset = 2, 3
+	helpWidth := uniseg.StringWidth(panel.help)
+	preferredWidth := max(20, helpWidth, uniseg.StringWidth(panel.GetTitle()))
+	for _, hint := range panel.hints {
+		preferredWidth = max(preferredWidth, labelOffset+uniseg.StringWidth(hint.label))
+	}
+	panelWidth := min(width-2, preferredWidth+2*inset)
+	contentWidth := panelWidth - 2*inset
+	count := len(panel.hints)
+	rows := min(count, height-4)
+	panel.maxOffset = count - rows
+	panel.offset = min(panel.offset, panel.maxOffset)
+	panelHeight := rows + 2
+	showHelp := count < height-4 && helpWidth <= contentWidth
+	if showHelp {
+		panelHeight++
+	}
+	x, y := width-panelWidth-1, height-panelHeight-2
+	panel.SetRect(x, y, panelWidth, panelHeight)
+	palette := u.palette
+	panel.SetBackgroundColor(palette.Surface).SetBorderColor(palette.Border).SetTitleColor(palette.Accent)
 	panel.Draw(screen)
+
+	left := x + inset
+	for i, hint := range panel.hints[panel.offset : panel.offset+rows] {
+		top := y + 1 + i
+		keyColor, labelColor := palette.Accent, palette.Foreground
+		if hint.group {
+			labelColor = palette.Accent
+		}
+		if hint.unavailable {
+			keyColor, labelColor = palette.Muted, palette.Muted
+		}
+		tview.Print(screen, "[::b]"+string(hint.key), left, top, 1, tview.AlignLeft, keyColor)
+		labelWidth := contentWidth - labelOffset
+		label := clipColumns(hint.label, labelWidth)
+		tview.Print(screen, tview.Escape(label), left+labelOffset, top, labelWidth, tview.AlignLeft, labelColor)
+	}
+	if showHelp {
+		tview.Print(screen, panel.help, left, y+1+rows, contentWidth, tview.AlignRight, palette.Muted)
+	}
+	var scroll string
+	if panel.offset > 0 {
+		scroll = "↑"
+	}
+	if panel.offset < panel.maxOffset {
+		scroll += "↓"
+	}
+	if scroll != "" {
+		tview.Print(screen, " "+scroll+" ", left, y+panelHeight-1, contentWidth, tview.AlignRight, palette.Accent)
+	}
 }

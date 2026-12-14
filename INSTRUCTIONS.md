@@ -421,7 +421,7 @@ Esquema usa español por defecto. Pulsa **Espacio u i** para elegir otro idioma.
 
 ### Menú de Espacio
 
-Con el editor enfocado en NORMAL, pulsa **Espacio**, el grupo y la acción. Cada prefijo muestra las siguientes teclas disponibles en un panel a la derecha, sin abrir un diálogo modal ni quitar el foco al editor. El panel no cambia el SQL ni el cursor y desaparece al ejecutar una acción o cancelar. Las mayúsculas distinguen acciones. **Esc** cancela; **Retroceso** vuelve al grupo anterior. En INSERT, Espacio sigue escribiendo espacios. F11 y Ctrl+P no abren menús; Ctrl+P conserva la navegación de sugerencias.
+Con el editor enfocado en NORMAL, pulsa **Espacio**, el grupo y la acción. El panel de estilo WhichKey aparece a la derecha y muestra la ruta activa y las próximas teclas en una lista vertical. Si la lista no cabe, recórrela con **↑** y **↓**. El signo **+** identifica los grupos y el color atenuado indica las acciones que no están disponibles. El editor conserva el foco y el cursor. Las mayúsculas distinguen acciones. El panel se cierra al ejecutar una acción o pulsar **Esc**. **Retroceso** vuelve al grupo anterior. En INSERT, Espacio sigue escribiendo espacios. F11 y Ctrl+P no abren menús; Ctrl+P conserva la navegación de sugerencias.
 
 | Grupo | Acciones después de Espacio |
 | --- | --- |

@@ -758,7 +758,7 @@ func (u *UI) dispatchKey(k *tcell.EventKey) *tcell.EventKey {
 }
 
 // Version identifica la versión mostrada por la interfaz y el comando --version.
-const Version = "0.2.1"
+const Version = "0.2.2"
 
 func (u *UI) filterObjects() {
 	u.rebuildCatalog()

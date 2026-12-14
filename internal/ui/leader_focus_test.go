@@ -102,29 +102,45 @@ func TestLeaderGlobalHelpShortcut(t *testing.T) {
 	})
 }
 
-func TestLeaderRendersOnRight(t *testing.T) {
-	for _, size := range [][2]int{{80, 24}, {120, 40}} {
-		u, screen := modeTestUI(t)
+func TestLeaderRendersVerticallyAndAdaptsToResize(t *testing.T) {
+	u, screen := modeTestUI(t)
+	u.app.SetFocus(u.active().Editor.Area)
+	u.leaderMenu()
+	for _, size := range [][2]int{{80, 24}, {30, 16}, {40, 9}, {120, 40}} {
 		screen.SetSize(size[0], size[1])
-		u.app.SetFocus(u.active().Editor.Area)
-		u.leaderMenu()
 		u.app.ForceDraw()
-		found := false
-		for y := 0; y < size[1]; y++ {
-			var row strings.Builder
-			for x := 0; x < size[0]; x++ {
-				r, _, _, _ := screen.GetContent(x, y)
-				row.WriteRune(r)
-			}
-			if x := strings.Index(row.String(), "Files"); x >= 0 {
-				found = true
-				if len([]rune(row.String()[:x])) < size[0]/2 {
-					t.Errorf("%v: command panel is not on the right", size)
-				}
+		x, y, width, height := u.leaderPanel.GetRect()
+		if x <= 1 || x+width != size[0]-1 || y+height != size[1]-2 || y < 0 {
+			t.Fatalf("%v: unexpected panel bounds (%d, %d, %d, %d)", size, x, y, width, height)
+		}
+		rows := strings.Split(screenText(screen), "\n")
+		for i, label := range []string{"c  +Editor", "r  +Results", "d  +Connections", "s  +Catalog"} {
+			if !strings.Contains(rows[y+1+i], label) {
+				t.Errorf("%v: missing %q on command row %d", size, label, i+1)
 			}
 		}
-		if !found || u.dialogContent != nil || u.app.GetFocus() != u.active().Editor.Area {
-			t.Errorf("%v: expected nonmodal right panel with editor focus", size)
+		if size[1] < 12 {
+			if !strings.Contains(rows[y+height-1], "↓") || strings.Contains(screenText(screen), "q  Quit") {
+				t.Errorf("%v: expected remaining commands below the viewport", size)
+			}
+			for i := 0; i < 4; i++ {
+				dispatchModified(u, tcell.KeyDown, 0, 0)
+			}
+			u.app.ForceDraw()
+			rows = strings.Split(screenText(screen), "\n")
+			if !strings.Contains(rows[y+height-2], "q  Quit") || !strings.Contains(rows[y+height-1], "↑") {
+				t.Errorf("%v: expected the last command after scrolling", size)
+			}
+			dispatchModified(u, tcell.KeyUp, 0, 0)
+			u.app.ForceDraw()
+			if !strings.Contains(strings.Split(screenText(screen), "\n")[y+1], "d  +Connections") {
+				t.Errorf("%v: Up did not scroll towards the first command", size)
+			}
+		} else if !strings.Contains(rows[y+8], "q  Quit") {
+			t.Errorf("%v: expected Quit on command row 8", size)
+		}
+		if u.dialogContent != nil || u.app.GetFocus() != u.active().Editor.Area {
+			t.Errorf("%v: expected editor focus", size)
 		}
 	}
 }

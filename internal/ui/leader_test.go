@@ -1,12 +1,13 @@
 package ui
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
+	"github.com/dcaceresc/esquema/internal/result"
 	"github.com/gdamore/tcell/v2"
 	"github.com/rivo/tview"
-	"github.com/dcaceresc/esquema/internal/result"
 )
 
 func TestLeaderRender(t *testing.T) {
@@ -72,7 +73,8 @@ func TestF9AndLegacyInvocationAliasHaveNoGlobalAction(t *testing.T) {
 }
 
 func TestLeaderAvailabilityAndCase(t *testing.T) {
-	u, _ := modeTestUI(t)
+	u, screen := modeTestUI(t)
+	screen.SetSize(80, 24)
 	groups := u.leaderGroups()
 	for _, test := range []struct {
 		group, key rune
@@ -91,6 +93,19 @@ func TestLeaderAvailabilityAndCase(t *testing.T) {
 	u.leaderMenu()
 	capture := u.leaderPanel.GetInputCapture()
 	capture(tcell.NewEventKey(tcell.KeyRune, 's', 0))
+	u.app.ForceDraw()
+	x, y, _, _ := u.leaderPanel.GetRect()
+	for _, hint := range []struct {
+		row   int
+		key   rune
+		color tcell.Color
+	}{{1, 'o', u.palette.Accent}, {2, 'r', u.palette.Muted}} {
+		key, _, style, _ := screen.GetContent(x+2, y+hint.row)
+		foreground, background, attributes := style.Decompose()
+		if key != hint.key || foreground != hint.color || background != u.palette.Surface || attributes&tcell.AttrBold == 0 {
+			t.Errorf("unexpected styling for %q: key=%q style=%v", hint.key, key, style)
+		}
+	}
 	capture(tcell.NewEventKey(tcell.KeyRune, 'r', 0))
 	if u.active().Busy {
 		t.Fatal("unavailable catalog refresh ran")
@@ -142,22 +157,15 @@ func TestLeaderResultsFromGrid(t *testing.T) {
 		if u.leaderPanel == nil || u.dialogContent != nil || u.app.GetFocus() != u.table {
 			t.Fatal("Space did not keep a nonmodal Results menu on the focused grid")
 		}
-		var rendered strings.Builder
-		width, height := screen.Size()
-		for y := 0; y < height; y++ {
-			for x := width / 2; x < width; x++ {
-				r, _, _, _ := screen.GetContent(x, y)
-				rendered.WriteRune(r)
-			}
-			rendered.WriteByte('\n')
-		}
-		menu := rendered.String()
-		for _, label := range []string{"h  Copy Headers", "Y  Copy with Headers", "v  Toggle row range"} {
+		_, y, _, height := u.leaderPanel.GetRect()
+		rows := strings.Split(screenText(screen), "\n")
+		menu := strings.Join(rows[y:y+height], "\n")
+		for _, label := range []string{"Space › Results", "b  +Tabs", "h  Copy Headers", "Y  Copy with Headers", "v  Toggle row range"} {
 			if !strings.Contains(menu, label) {
 				t.Errorf("Results menu is missing %q", label)
 			}
 		}
-		if strings.Contains(menu, "f  Files") || strings.Contains(menu, "Inspect cell") {
+		if strings.Contains(menu, "f  +Files") || strings.Contains(menu, "Inspect cell") {
 			t.Error("expected Results menu without the cell inspector")
 		}
 	}
@@ -170,6 +178,14 @@ func TestLeaderResultsFromGrid(t *testing.T) {
 		}
 	}
 	open()
+	dispatchModified(u, tcell.KeyRune, 'b', 0)
+	if got := u.leaderPanel.GetTitle(); got != " Space › Results › b Tabs " {
+		t.Errorf("unexpected Tabs submenu title %q", got)
+	}
+	dispatchModified(u, tcell.KeyBackspace, 0, 0)
+	if got := u.leaderPanel.GetTitle(); got != " Space › Results " {
+		t.Errorf("unexpected Results menu title %q", got)
+	}
 	u.app.SetFocus(u.search)
 	dispatchModified(u, tcell.KeyRune, 'h', 0)
 	if u.leaderPanel != nil || u.search.GetText() != "h" {
@@ -256,17 +272,16 @@ func TestLeaderNavigationAndRemovedKeys(t *testing.T) {
 	root := u.leaderPanel
 	capture := root.GetInputCapture()
 	capture(tcell.NewEventKey(tcell.KeyRune, 'f', 0))
-	text := root
-	if !strings.Contains(text.GetText(true), "Save SQL as") {
-		t.Fatal(text.GetText(true))
+	if !strings.Contains(root.GetTitle(), "f Files") {
+		t.Fatal(root.GetTitle())
 	}
-	before := text.GetText(true)
+	before := slices.Clone(root.hints)
 	capture(tcell.NewEventKey(tcell.KeyRune, 'z', 0))
-	if text.GetText(true) != before {
+	if !slices.Equal(root.hints, before) {
 		t.Fatal("invalid key changed menu")
 	}
 	capture(tcell.NewEventKey(tcell.KeyBackspace2, 0, 0))
-	if !strings.Contains(text.GetText(true), "Files") {
+	if root.GetTitle() != " Space " {
 		t.Fatal("missing root")
 	}
 	for _, key := range []tcell.Key{tcell.KeyF11, tcell.KeyCtrlP} {
@@ -289,9 +304,9 @@ func TestLeaderNavigationAndRemovedKeys(t *testing.T) {
 				t.Error("Space did not open the editor menu")
 				return
 			}
-			before := root.GetText(true)
+			before := slices.Clone(root.hints)
 			dispatchModified(u, tcell.KeyRune, 'Y', tcell.ModShift)
-			if u.leaderPanel != root || root.GetText(true) != before || u.dialogContent != nil {
+			if u.leaderPanel != root || !slices.Equal(root.hints, before) || u.dialogContent != nil {
 				t.Error("Shift+Y changed the editor root menu")
 			}
 		})

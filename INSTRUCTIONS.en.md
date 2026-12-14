@@ -421,7 +421,7 @@ Esquema defaults to Spanish. Press **Space u i** to choose another language. You
 
 ### Space menu
 
-With focus on the editor in NORMAL, press **Space**, the group key, and the action key. Each prefix displays the next available keys in a pane on the right rather than opening a modal dialog or taking focus from the editor. The pane does not change the SQL or cursor and closes when you run an action or cancel. Keys are case-sensitive. **Esc** cancels and **Backspace** returns to the previous group. In INSERT, Space still types spaces. F11 and Ctrl+P do not open menus; Ctrl+P still navigates suggestions.
+With focus on the editor in NORMAL, press **Space**, the group key, and the action key. The WhichKey-style panel on the right shows the active key sequence and lists the next keys vertically. If the list does not fit, scroll with **↑** and **↓**. A **+** marks groups and unavailable actions appear dimmed. The editor keeps focus and the cursor stays in place. Keys are case-sensitive. Run an action or press **Esc** to close the panel. **Backspace** returns to the previous group. In INSERT, Space still types spaces. F11 and Ctrl+P do not open menus; Ctrl+P still navigates suggestions.
 
 | Group | Actions after Space |
 | --- | --- |

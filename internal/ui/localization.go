@@ -79,8 +79,10 @@ var spanish = map[string]string{
 	workspaceFocusHelp: "Tab y Shift+Tab alternan entre Editor y Resultados. F4 abre el Catálogo y lo añade al ciclo. En el Catálogo, / busca, t abre el filtro de tipo y Esc desde la lista de objetos cierra el panel. En el editor en modo INSERT, Tab conserva su función de edición o autocompletado.",
 
 	"Files": "Archivos", "Tabs": "Pestañas", "Catalog": "Catálogo", "Preferences": "Preferencias",
-	"Space · Esc cancel · Backspace parent":         "Espacio · Esc cancelar · Retroceso volver",
-	"Results · Esc or Backspace cancel":             "Resultados · Esc o Retroceso cancelar",
+	"Space":                                         "Espacio",
+	"Esc close":                                     "Esc cerrar",
+	"Backspace back":                                "Retroceso volver",
+	"Esc or Backspace to close":                     "Esc o Retroceso para cerrar",
 	"Select SQL text before copying":                "Selecciona texto SQL antes de copiar",
 	"SQL clipboard copy already in progress":        "Ya hay una copia SQL al portapapeles en curso",
 	"Copied SQL selection to clipboard":             "Selección SQL copiada al portapapeles",
