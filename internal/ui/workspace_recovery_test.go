@@ -31,13 +31,13 @@ func TestCrashRecoveryRestoresCheckpoint(t *testing.T) {
 				t.Error(err)
 			}
 			u.leaderMenu()
-			for _, key := range "us" {
-				dispatchModified(u, tcell.KeyRune, key, 0)
-			}
+			dispatchModified(u, tcell.KeyRune, 'u', 0)
+			dispatchModified(u, tcell.KeyDown, 0, 0)
+			dispatchModified(u, tcell.KeyDown, 0, 0)
+			dispatchModified(u, tcell.KeyEnter, 0, 0)
 			dispatchModified(u, tcell.KeyTab, 0, 0)
 			dispatchModified(u, tcell.KeyRune, ' ', 0)
-			dispatchModified(u, tcell.KeyTab, 0, 0)
-			dispatchModified(u, tcell.KeyEnter, 0, 0)
+			dispatchModified(u, tcell.KeyCtrlS, 0, 0)
 			if u.dialogContent != nil || !u.cfg.DraftRecoveryEnabled() {
 				t.Error("settings did not enable draft recovery")
 			}

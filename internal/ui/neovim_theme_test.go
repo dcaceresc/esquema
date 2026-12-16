@@ -25,7 +25,7 @@ func TestNeovimUIRendersSQLWithSelectedTheme(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	for _, id := range []string{"tokyo-night", "light", "tokyo-night"} {
+	for _, id := range []string{"tokyo-night", "light", "catppuccin-mocha", "rose-pine", "tokyo-night"} {
 		u.app.QueueUpdateDraw(func() { u.applyTheme(id) })
 		p := resolveTheme(id)
 		deadline := time.After(2 * time.Second)

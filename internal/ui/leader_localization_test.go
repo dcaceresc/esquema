@@ -27,7 +27,7 @@ func TestLeaderSpanishLabels(t *testing.T) {
 	screen.SetSize(80, 24)
 	u.leaderMenu()
 	u.app.ForceDraw()
-	expected := []string{"c  +Editor", "r  +Resultados", "d  +Conexiones", "s  +Catálogo", "f  +Archivos", "b  +Pestañas", "u  +Configuración", "q  Salir"}
+	expected := []string{"c  +Editor", "r  +Resultados", "d  +Conexiones", "s  +Catálogo", "f  +Archivos", "b  +Pestañas", "u  Configuración", "q  Salir"}
 	for _, label := range expected {
 		if !strings.Contains(screenText(screen), label) {
 			t.Errorf("missing translated group %q", label)

@@ -201,7 +201,9 @@ El diálogo solicita confirmación antes de sobrescribir otro archivo. Cada guar
 
 Cerrar una pestaña, reemplazar SQL o abrir una plantilla solicita confirmación cuando existen cambios sin guardar. Al salir normalmente con **Espacio q**, Esquema conserva por defecto las pestañas, los borradores y la pestaña activa en `<config>.workspace.json`. El archivo queda junto a la configuración y puede contener SQL sensible. Para guardar archivos `.sql`, usa **Guardar**.
 
-Abre **Configuración → Sesión y borradores** con **Espacio u s**. Activa **Recuperar borradores tras un cierre forzado** y selecciona **Guardar** para actualizar el mismo caché en segundo plano. Esquema agrupa durante dos segundos los cambios sincronizados con el editor. Tras un cierre forzado, restaura la última copia terminada. La opción viene desactivada. Usa **Ctrl+S** para guardar el archivo `.sql`.
+**Espacio u** abre **Configuración** a pantalla completa. En terminales anchas se muestran las categorías y sus ajustes a la vez. En terminales estrechas, **Enter** abre la categoría seleccionada. Usa **↑/↓** para cambiar de categoría, **Tab** para recorrer sus controles y **Esc** para regresar a la lista. **Guardar** o **Ctrl+S** aplica todos los cambios de la configuración. **Cancelar** o **Esc** desde la lista los descarta y regresa al editor.
+
+En **Sesión y borradores**, activa **Recuperar borradores tras un cierre forzado** y selecciona **Guardar** para actualizar el mismo caché en segundo plano. Esquema agrupa durante dos segundos los cambios sincronizados con el editor. Tras un cierre forzado, restaura la última copia terminada. La opción viene desactivada. Usa **Ctrl+S** desde el editor para guardar el archivo `.sql`.
 
 Desactiva **Restaurar pestañas y borradores al iniciar** para impedir futuras lecturas y escrituras del caché y deshabilitar la recuperación automática. Si hay borradores sin guardar, Esquema pide confirmar antes de salir. Las copias existentes se conservan hasta que se reemplacen o eliminen.
 
@@ -383,9 +385,9 @@ En el pie, **F2** abre Conexiones y **F4** abre el Catálogo. **F3** aparece con
 
 ### Temas
 
-**Espacio u C** abre el selector de temas. **Espacio c t** sigue reservado para la plantilla de procedimientos. Las flechas muestran una vista previa y **Enter** guarda. El selector muestra una consulta de ejemplo con los colores del tema resaltado, sin ejecutarla ni modificar el editor. Cerrar sin guardar restaura el tema anterior.
+En **Configuración → Apariencia**, elige un **Tema** para previsualizarlo en la interfaz y en la consulta de ejemplo. **Guardar** conserva el tema elegido. Al salir sin guardar, Esquema recupera el tema guardado.
 
-Los selectores de conexiones (**F2**), bases (**F3**) y temas (**Espacio u C**) abren con el foco en la lista. Pulsa **/** para filtrar; **Enter** elige el elemento resaltado. **Esc** desde la búsqueda limpia el filtro y vuelve a la lista; desde la lista cierra el selector.
+Los selectores de conexiones (**F2**) y bases (**F3**) abren con el foco en la lista. Pulsa **/** para filtrar; **Enter** elige el elemento resaltado. **Esc** desde la búsqueda limpia el filtro y vuelve a la lista; desde la lista cierra el selector.
 
 Se incluyen Tokyo Night, Rosé Pine, Nord, Gruvbox, Light, Classic, Dracula, Solarized Light, Catppuccin Mocha y Everforest. El tema cambia paneles, editor, resultados, formularios y diálogos sin desconectar ni reemplazar SQL. La elección persiste. El campo JSON `theme` acepta `tokyo-night`, `rose-pine`, `nord`, `gruvbox`, `light`, `classic`, `dracula`, `solarized-light`, `catppuccin-mocha` o `everforest`; un valor desconocido usa Tokyo Night.
 
@@ -393,7 +395,7 @@ La forma del cursor intenta cambiar de bloque en NORMAL y VISUAL a barra en INSE
 
 ### Idioma
 
-Esquema usa español por defecto. Pulsa **Espacio u i** para elegir otro idioma. La elección se guarda en la configuración. Los mensajes técnicos del motor, el SQL, los identificadores y los valores no se traducen.
+Esquema usa español por defecto. Elige otro idioma en **Configuración → Apariencia**. Los mensajes técnicos del motor, el SQL, los identificadores y los valores no se traducen.
 
 ## Atajos
 
@@ -401,7 +403,7 @@ Esquema usa español por defecto. Pulsa **Espacio u i** para elegir otro idioma.
 | --- | --- |
 | F1 / F2 | Ayuda / conexiones |
 | F3 / Espacio d b | Seleccionar o cambiar base cuando hay una conexión activa |
-| Espacio u C | Temas con vista previa |
+| Espacio u | Configuración a pantalla completa |
 | F5 | Ejecutar |
 | Espacio x en Resultados o el editor en NORMAL | Cancelar la operación activa |
 | F4 | Abrir Catálogo |
@@ -431,7 +433,7 @@ Con el editor enfocado en NORMAL, pulsa **Espacio**, el grupo y la acción. El p
 | `s` Catálogo | `o` buscar · `r` actualizar · `d` ver definición · `j` ir a definición bajo el cursor · `i` insertar nombre · `q` generar SELECT · `g` alternar vista agrupada o plana |
 | `f` Archivos | `e` abrir · `s` guardar · `S` guardar como |
 | `b` Pestañas | `j` anterior · `k` siguiente · `n` nueva sesión · `d` cerrar pestaña |
-| `u` Configuración | `C` tema · `i` idioma · `w` ajuste de línea · `l` números · `s` sesión y borradores · `e` confirmaciones de ejecución |
+| `u` Configuración | Abre la pantalla directamente |
 | Acciones directas | `x` detener la operación activa · `q` salir |
 
 `keys` permite alias globales con nombres de teclas especiales de tcell, por ejemplo `"run": "Ctrl-E"` o `"apply": "F12"`. Las acciones admitidas son `run`, `connect`, `cancel`, `help`, `save`, `open`, `new`, `apply`, `refresh`, `theme`, `database` y `complete`. F2, F3 y F4 quedan reservados para Conexiones, Base de datos y Catálogo. F11 y Ctrl-P no se admiten como alias de acciones. Los alias tienen prioridad y los atajos predeterminados restantes continúan activos.
@@ -477,7 +479,7 @@ Los errores de conexión ocultan la contraseña conocida, incluso cuando aparece
 
 ### Registro de errores
 
-`diagnostic_log` controla el contenido de `sqlterm-errors.log`, junto al archivo de configuración seleccionado, incluso con `--config`.
+En **Configuración → Datos locales**, **Registro de errores** controla el contenido de `sqlterm-errors.log`, junto al archivo de configuración seleccionado, incluso con `--config`. La opción también se puede cambiar mediante `diagnostic_log`.
 
 - `"summary"` (predeterminado) registra la fecha, la operación y el tipo de error.
 - `"full"` añade el mensaje técnico y oculta las contraseñas conocidas y sus formas codificadas. El servidor puede incluir fragmentos de SQL o valores sensibles en el mensaje. Revisa el archivo antes de compartirlo.
@@ -487,7 +489,7 @@ Los tres modos mantienen los mensajes de error en pantalla. El archivo existente
 
 ### Historial opcional
 
-El historial está desactivado por defecto. **Espacio c h** permite activarlo; se guarda como `history.json` junto a los datos del perfil y conserva como máximo 200 consultas.
+El historial está desactivado por defecto. Actívalo en **Configuración → Datos locales** o con **Espacio c h**. Se guarda como `history.json` junto a los datos del perfil y conserva como máximo 200 consultas.
 
 El historial puede incluir literales sensibles escritos en SQL. Las actualizaciones reemplazan el archivo de forma atómica y se coordinan entre procesos que comparten la misma ruta. Desactivar el historial conserva las entradas anteriores. **Clear history** las elimina. Las lecturas y escrituras del historial se procesan en segundo plano y respetan el orden solicitado. Si falla la escritura requerida antes de F5, la consulta no se envía y se conservan los resultados anteriores.
 

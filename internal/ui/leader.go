@@ -35,7 +35,6 @@ func (u *UI) leaderGroups() map[rune][]command {
 		's': group("ordjiqg", "Search objects", "Refresh catalog", "View definition", "Go to definition", "Insert object name", "Generate SELECT", "Grouped / flat catalog"),
 		'f': group("esS", "Open SQL", "Save SQL", "Save SQL as"),
 		'b': group("jknd", "Previous tab", "Next tab", "New session", "Close tab"),
-		'u': group("Ciwlse", "Themes", "Language / Idioma", "Word wrap", "Line numbers", "Settings", "Execution confirmations"),
 	}
 }
 
@@ -70,7 +69,7 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 		label string
 	}{
 		{'c', "Editor"}, {'r', "Results"}, {'d', "Connections"}, {'s', "Catalog"},
-		{'f', "Files"}, {'b', "Tabs"}, {'u', "Settings"},
+		{'f', "Files"}, {'b', "Tabs"},
 	}
 	panel := &leaderOverlay{
 		Box:    tview.NewBox().SetBorder(true).SetTitleAlign(tview.AlignLeft),
@@ -107,6 +106,11 @@ func (u *UI) openLeader(origin tview.Primitive, initialGroup rune) {
 			entries = groups[current]
 		}
 		if current == initialGroup {
+			if initialGroup == 0 {
+				settings := byName["Settings"]
+				settings.Key = 'u'
+				entries = append(entries, settings)
+			}
 			if cancel := byName["Cancel operation"]; cancel.Available() {
 				cancel.Key = 'x'
 				entries = append(entries, cancel)

@@ -43,7 +43,7 @@ func modeStatus(p Palette, mode, message, elapsed string, width int) string {
 	messageWidth := remaining - uniseg.StringWidth(right)
 	message = clipColumns(" "+headerSingleLine.Replace(message), messageWidth)
 	padding := strings.Repeat(" ", messageWidth-uniseg.StringWidth(message))
-	return fmt.Sprintf("[%s:%s:b]%s[%s:%s:-]%s[%s:%s:b]%s[-:-:-]", colorTag(p.Background), colorTag(p.ModeColor(mode)), tview.Escape(badge), colorTag(p.Foreground), colorTag(p.Surface), tview.Escape(message)+padding, colorTag(p.Foreground), colorTag(p.Border), tview.Escape(right))
+	return fmt.Sprintf("[%s:%s:b]%s[%s:%s:-]%s[%s:%s:b]%s[-:-:-]", colorTag(p.Background), colorTag(p.ModeColor(mode)), tview.Escape(badge), colorTag(p.Foreground), colorTag(p.Chrome), tview.Escape(message)+padding, colorTag(p.Foreground), colorTag(p.Border), tview.Escape(right))
 }
 func (u *UI) refreshModeBorders() {
 	for i, t := range u.tabs {

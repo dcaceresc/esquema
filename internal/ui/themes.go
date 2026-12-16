@@ -13,16 +13,17 @@ import (
 type Palette struct {
 	ID, Name                                                                        string
 	Background, Surface, Foreground, Muted, Accent, Border, Selection, SelectedText tcell.Color
-	Insert, Visual                                                                  tcell.Color
+	Chrome, Insert, Visual                                                          tcell.Color
 	Syntax                                                                          editor.SyntaxColors
 }
 
 func palette(id, name, bg, surface, fg, muted, accent, border, selection, selected string) Palette {
 	p := Palette{ID: id, Name: name, Background: tcell.GetColor(bg), Surface: tcell.GetColor(surface), Foreground: tcell.GetColor(fg), Muted: tcell.GetColor(muted), Accent: tcell.GetColor(accent), Border: tcell.GetColor(border), Selection: tcell.GetColor(selection), SelectedText: tcell.GetColor(selected)}
+	p.Chrome = p.Surface
 	insert, visual := "#9ece6a", "#bb9af7"
 	switch id {
 	case "rose-pine":
-		insert, visual = "#9ccfd8", "#ebbcba"
+		insert, visual = "#9ccfd8", "#c4a7e7"
 	case "nord":
 		insert, visual = "#a3be8c", "#b48ead"
 	case "gruvbox":
@@ -36,6 +37,7 @@ func palette(id, name, bg, surface, fg, muted, accent, border, selection, select
 	case "solarized-light":
 		insert, visual = "#476400", "#574d9b"
 	case "catppuccin-mocha":
+		p.Chrome = tcell.GetColor("#181825")
 		insert, visual = "#a6e3a1", "#cba6f7"
 	case "everforest":
 		insert, visual = "#a7c080", "#d699b6"
@@ -80,7 +82,7 @@ func (p Palette) ModeColor(mode string) tcell.Color {
 
 var palettes = []Palette{
 	palette("tokyo-night", "Tokyo Night", "#1a1b26", "#24283b", "#c0caf5", "#787c99", "#7aa2f7", "#414868", "#33467c", "#c0caf5"),
-	palette("rose-pine", "Rosé Pine", "#191724", "#1f1d2e", "#e0def4", "#908caa", "#c4a7e7", "#524f67", "#403d52", "#e0def4"),
+	palette("rose-pine", "Rosé Pine", "#191724", "#1f1d2e", "#e0def4", "#908caa", "#ebbcba", "#524f67", "#403d52", "#e0def4"),
 	palette("nord", "Nord", "#2e3440", "#3b4252", "#d8dee9", "#a0adbd", "#88c0d0", "#4c566a", "#434c5e", "#eceff4"),
 	palette("gruvbox", "Gruvbox", "#282828", "#3c3836", "#ebdbb2", "#a89984", "#fabd2f", "#665c54", "#504945", "#fbf1c7"),
 	palette("light", "Light", "#f5f5f5", "#e7e9ef", "#24283b", "#6c7086", "#34548a", "#b3b7c9", "#c4d7ef", "#1a1b26"),
@@ -144,6 +146,11 @@ func (u *UI) style(p tview.Primitive) {
 	switch w := p.(type) {
 	case *suggestionPopup:
 		u.style(w.list)
+	case *settingsPanel:
+		u.style(w.Flex)
+		w.styleLayout()
+	case *settingsFields:
+		u.style(w.Form)
 	case *centered:
 		u.style(w.Flex)
 	case *tview.Flex:
@@ -167,7 +174,7 @@ func (u *UI) style(p tview.Primitive) {
 	case *tview.TextView:
 		w.SetTextColor(t.Foreground)
 		if w == u.status {
-			w.SetBackgroundColor(t.Surface)
+			w.SetBackgroundColor(t.Chrome)
 		}
 	case *editor.Area:
 		u.style(w.TextArea)

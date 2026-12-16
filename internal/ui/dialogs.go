@@ -23,17 +23,6 @@ func (u *UI) popup(p tview.Primitive, width, height int) {
 }
 
 func (u *UI) showPopup(p tview.Primitive, width, height int, picker pickerKind) {
-	u.dialogRevision++
-	u.leaderPanel = nil
-	if u.dialogContent == nil {
-		u.dialogReturn = u.app.GetFocus()
-	}
-	u.hideSuggestions()
-	if u.dialogCancel != nil {
-		cancel := u.dialogCancel
-		u.dialogCancel = nil
-		cancel()
-	}
 	inner := tview.NewFlex().SetDirection(tview.FlexRow).AddItem(nil, 0, 1, false).AddItem(p, height, 0, true).AddItem(nil, 0, 1, false)
 	frame := &centered{Flex: tview.NewFlex().AddItem(nil, 0, 1, false).AddItem(inner, width, 0, true).AddItem(nil, 0, 1, false), inner: inner, child: p, width: width, height: height}
 	frame.SetInputCapture(func(k *tcell.EventKey) *tcell.EventKey {
@@ -45,10 +34,34 @@ func (u *UI) showPopup(p tview.Primitive, width, height int, picker pickerKind) 
 		}
 		return k
 	})
+	u.showDialog(p, frame, picker)
+}
+
+func (u *UI) showDialog(p tview.Primitive, frame *centered, picker pickerKind) {
+	u.dialogRevision++
+	u.leaderPanel = nil
+	previous := u.dialogContent
+	if previous == nil {
+		u.dialogReturn = u.app.GetFocus()
+	}
+	u.hideSuggestions()
+	if u.dialogCancel != nil {
+		cancel := u.dialogCancel
+		u.dialogCancel = nil
+		cancel()
+	}
 	u.picker = picker
 	u.dialogContent = p
-	u.pages.AddPage("dialog", frame, true, true)
-	u.style(frame)
+	if frame == nil {
+		u.pages.AddAndSwitchToPage("dialog", p, true)
+		u.style(p)
+	} else {
+		u.pages.AddPage("dialog", frame, true, true)
+		if _, fullscreen := previous.(*settingsPanel); fullscreen {
+			u.pages.ShowPage("main")
+		}
+		u.style(frame)
+	}
 	u.app.SetFocus(p)
 }
 
@@ -359,10 +372,10 @@ It preserves SQL, selection and undo; NUL is escaped as \0 in clipboard text onl
 gcc toggles the current line in NORMAL; gc followed by a motion toggles a range; gc in VISUAL toggles the selected lines.
 Selection is kept for repeated toggling. Full-line -- comments use the theme's muted color.
 Space in the focused NORMAL editor opens hierarchical commands. INSERT Space keeps typing.
-Groups: c editor, r results, d connections, s catalog, f files, b tabs, u settings.
+Groups: c editor, r results, d connections, s catalog, f files, b tabs.
 Space c m toggles full editor; F1 opens help; Space x cancels an operation from the NORMAL editor or Results; Space q quits.
 Backspace returns to the parent group; Esc cancels without executing an action.
-Space u C opens themes. Space d b also opens the database picker. Themes preview with arrows; Enter saves, Esc restores.
+Space u opens full-screen Settings. Choose a theme or language under Appearance. Space d b also opens the database picker.
 Connections: Enter connect/expand, a add profile, n new folder,
 e edit selection, f toggle favorite, r edit folder, d delete empty folder, / search.
 Folder editor: Name, Parent group (or Root), and Color.

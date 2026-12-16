@@ -42,7 +42,7 @@ func TestLeaderRender(t *testing.T) {
 
 func TestLeaderMaps(t *testing.T) {
 	u, _ := modeTestUI(t)
-	expected := map[rune]string{'c': "mhArtT", 'r': "oeyYhvm", 'd': "cbd", 's': "ordjiqg", 'f': "esS", 'b': "jknd", 'u': "Ciwlse"}
+	expected := map[rune]string{'c': "mhArtT", 'r': "oeyYhvm", 'd': "cbd", 's': "ordjiqg", 'f': "esS", 'b': "jknd"}
 	groups := u.leaderGroups()
 	if len(groups) != len(expected) {
 		t.Fatalf("got %d groups, want %d", len(groups), len(expected))
@@ -79,7 +79,7 @@ func TestLeaderAvailabilityAndCase(t *testing.T) {
 	for _, test := range []struct {
 		group, key rune
 		name       string
-	}{{'f', 'e', "Open SQL"}, {'b', 'n', "New session"}, {'b', 'd', "Close tab"}, {'c', 'r', "Recover editor"}, {'s', 'r', "Refresh catalog"}, {'u', 'e', "Execution confirmations"}, {'u', 'w', "Word wrap"}, {'u', 'l', "Line numbers"}, {'u', 'C', "Themes"}, {'u', 'i', "Language / Idioma"}, {'f', 's', "Save SQL"}, {'f', 'S', "Save SQL as"}, {'c', 'A', "Apply definition"}, {'c', 't', "New routine template"}, {'c', 'T', "New table template"}} {
+	}{{'f', 'e', "Open SQL"}, {'b', 'n', "New session"}, {'b', 'd', "Close tab"}, {'c', 'r', "Recover editor"}, {'s', 'r', "Refresh catalog"}, {'f', 's', "Save SQL"}, {'f', 'S', "Save SQL as"}, {'c', 'A', "Apply definition"}, {'c', 't', "New routine template"}, {'c', 'T', "New table template"}} {
 		found := false
 		for _, c := range groups[test.group] {
 			if c.Key == test.key {

@@ -201,7 +201,9 @@ The dialog asks before overwriting another file. Each successful save remembers 
 
 Closing a tab, replacing SQL, or opening a template asks for confirmation when there are unsaved changes. On a normal exit with **Space q**, Esquema saves tabs, drafts, and the active tab in `<config>.workspace.json` by default. That file sits next to the configuration and may contain sensitive SQL. Use **Save** to write `.sql` files.
 
-Press **Space u s** to open **Settings → Session and drafts**. Enable **Recover drafts after a crash** and select **Save** to update the same cache in the background while you work. Esquema groups changes synchronized with the editor for two seconds before writing. After a crash, it restores the most recent completed copy. This option is off by default. Use **Ctrl+S** to save the `.sql` file.
+Press **Space u** to open **Settings** full screen. Wide terminals show the categories alongside the controls. On narrow terminals, **Enter** opens the selected category. Use **↑/↓** to switch categories, **Tab** to move through the controls, and **Esc** to return to the category list. **Save** or **Ctrl+S** applies changes across categories. **Cancel** or **Esc** from the category list discards them and returns to the editor.
+
+Under **Session and drafts**, enable **Recover drafts after a crash** and select **Save** to update the same cache in the background. Esquema groups changes synchronized with the editor for two seconds before writing. After a crash, it restores the most recent completed copy. This option is off by default. Use **Ctrl+S** from the editor to save the `.sql` file.
 
 Turn off **Restore tabs and drafts at startup** to prevent future cache reads and writes and disable automatic recovery. Esquema asks for confirmation before quitting with unsaved drafts. Existing copies remain until they are replaced or deleted.
 
@@ -383,9 +385,9 @@ In the footer, **F2** opens Connections and **F4** opens the Catalog. **F3** app
 
 ### Themes
 
-**Space u C** opens the theme picker. **Space c t** is still reserved for the procedure template. The arrow keys preview themes and **Enter** saves. The picker shows a sample query in the highlighted theme's colors without running it or changing the editor. Closing without saving restores the previous theme.
+Under **Settings → Appearance**, choose a **Theme** to preview it across the interface and in the sample query. **Save** keeps the selected theme. Closing without saving restores the saved theme.
 
-The connection (**F2**), database (**F3**), and theme (**Space u C**) pickers open with the list focused. Press **/** to filter; **Enter** picks the highlighted item. **Esc** from search clears the filter and returns to the list; from the list it closes the picker.
+The connection (**F2**) and database (**F3**) pickers open with the list focused. Press **/** to filter; **Enter** picks the highlighted item. **Esc** from search clears the filter and returns to the list; from the list it closes the picker.
 
 Themes include Tokyo Night, Rosé Pine, Nord, Gruvbox, Light, Classic, Dracula, Solarized Light, Catppuccin Mocha, and Everforest. A theme changes panes, the editor, results, forms, and dialogs without disconnecting or replacing SQL. The selection persists. The JSON field `theme` accepts `tokyo-night`, `rose-pine`, `nord`, `gruvbox`, `light`, `classic`, `dracula`, `solarized-light`, `catppuccin-mocha`, or `everforest`; an unknown value falls back to Tokyo Night.
 
@@ -393,7 +395,7 @@ The cursor shape tries to switch from a block in NORMAL and VISUAL to a bar in I
 
 ### Language
 
-Esquema defaults to Spanish. Press **Space u i** to choose another language. Your choice is saved in the configuration. Technical messages from the database engine, SQL, identifiers, and values are not translated.
+Esquema defaults to Spanish. Choose another language under **Settings → Appearance**. Technical messages from the database engine, SQL, identifiers, and values are not translated.
 
 ## Shortcuts
 
@@ -401,7 +403,7 @@ Esquema defaults to Spanish. Press **Space u i** to choose another language. You
 | --- | --- |
 | F1 / F2 | Help / connections |
 | F3 / Space d b | Select or change the database when connected |
-| Space u C | Themes with preview |
+| Space u | Full-screen Settings |
 | F5 | Run |
 | Space x in Results or the NORMAL editor | Cancel the active operation |
 | F4 | Open Catalog |
@@ -431,7 +433,7 @@ With focus on the editor in NORMAL, press **Space**, the group key, and the acti
 | `s` Catalog | `o` find objects · `r` refresh · `d` view definition · `j` go to definition under the cursor · `i` insert name · `q` generate SELECT · `g` toggle grouped or flat view |
 | `f` Files | `e` open · `s` save · `S` save as |
 | `b` Tabs | `j` previous · `k` next · `n` new session · `d` close tab |
-| `u` Settings | `C` theme · `i` language · `w` line wrap · `l` line numbers · `s` session and drafts · `e` execution confirmations |
+| `u` Settings | Opens the screen directly |
 | Direct actions | `x` stop the active operation · `q` quit |
 
 `keys` supports global aliases using tcell special key names, for example `"run": "Ctrl-E"` or `"apply": "F12"`. Supported actions are `run`, `connect`, `cancel`, `help`, `save`, `open`, `new`, `apply`, `refresh`, `theme`, `database`, and `complete`. F2, F3, and F4 are reserved for Connections, Database, and Catalog. F11 and Ctrl-P cannot be used as action aliases. Aliases take precedence and the remaining default shortcuts stay active.
@@ -477,7 +479,7 @@ Connection errors redact the known password, even when it appears encoded in a U
 
 ### Error log
 
-`diagnostic_log` controls what goes into `sqlterm-errors.log` next to the selected configuration file, including when you use `--config`.
+Under **Settings → Local data**, **Error log** controls what goes into `sqlterm-errors.log` next to the selected configuration file, including when you use `--config`. You can also set it through `diagnostic_log`.
 
 - `"summary"` (default) records the timestamp, operation, and error type.
 - `"full"` adds the technical message and redacts known passwords and their encoded forms. The server can include SQL fragments or sensitive values in that message. Review the file before sharing it.
@@ -487,7 +489,7 @@ All three modes keep error messages visible on screen. The existing file keeps p
 
 ### Optional history
 
-History is disabled by default. Enable it with **Space c h**. It is stored as `history.json` alongside profile data and retains at most 200 queries.
+History is disabled by default. Enable it in **Settings → Local data** or with **Space c h**. It is stored as `history.json` alongside profile data and retains at most 200 queries.
 
 History can include sensitive literals entered in SQL. Updates replace the file atomically and are coordinated among processes that share the same path. Disabling history preserves existing entries. **Clear history** removes them. History operations are processed in the background in submission order. When writing the required history entry before F5 fails, Esquema keeps the previous results and skips the query.
 

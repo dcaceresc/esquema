@@ -51,24 +51,22 @@ func TestLeaderNativeActionInteractions(t *testing.T) {
 			}
 			dispatchModified(u, tcell.KeyEscape, 0, 0)
 		}
-		previouslyEnabled := u.cfg.Editor.LineNumbers == nil || *u.cfg.Editor.LineNumbers
-		send(" ul")
-		if u.cfg.Editor.LineNumbers == nil || *u.cfg.Editor.LineNumbers == previouslyEnabled || u.dialogContent != nil || u.leaderPanel != nil {
-			t.Error("line numbers did not toggle in place")
-		}
-		send(" ui")
-		if u.dialogContent == nil || u.app.GetFocus() == e.Area || u.leaderPanel != nil {
-			t.Error("language action did not focus its dialog")
-		}
-		dispatchModified(u, tcell.KeyEscape, 0, 0)
-		if u.app.GetFocus() != e.Area {
-			t.Error("dialog dismissal did not restore editor focus")
-		}
-		send(" us")
+		previouslyEnabled := lineNumbersEnabled(u.cfg.Editor)
+		send(" u")
 		if u.dialogContent == nil || u.app.GetFocus() == e.Area || u.leaderPanel != nil {
 			t.Error("settings action did not focus its dialog")
 		}
+		panel := enterSettingsSection(t, u, settingsEditor)
+		dispatchModified(u, tcell.KeyTab, 0, 0)
+		dispatchModified(u, tcell.KeyRune, ' ', 0)
+		if panel.draft.numbers == previouslyEnabled || lineNumbersEnabled(u.cfg.Editor) != previouslyEnabled {
+			t.Error("line numbers did not stay pending in settings")
+		}
 		dispatchModified(u, tcell.KeyEscape, 0, 0)
+		dispatchModified(u, tcell.KeyEscape, 0, 0)
+		if u.app.GetFocus() != e.Area {
+			t.Error("closing settings did not restore editor focus")
+		}
 		send(" cm")
 		if !u.editorFullscreen || u.app.GetFocus() != e.Area || u.leaderPanel != nil {
 			t.Error("full editor did not keep editor focus")

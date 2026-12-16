@@ -191,6 +191,9 @@ func New(path string, cfg config.Config) *UI {
 		if u.workspaceSaving || u.closing {
 			return nil, action
 		}
+		if _, ok := u.dialogContent.(*settingsPanel); ok {
+			return event, action
+		}
 		if u.tabHeaderMouse(event, action) {
 			return nil, action
 		}
@@ -637,6 +640,15 @@ func (u *UI) dispatchKey(k *tcell.EventKey) *tcell.EventKey {
 		u.leaderPanel = nil
 	}
 	if u.dialogContent != nil {
+		if settings, ok := u.dialogContent.(*settingsPanel); ok {
+			if k.Key() == tcell.KeyF2 {
+				settings.openConnections()
+				return nil
+			}
+			if k = settings.key(k); k == nil {
+				return nil
+			}
+		}
 		switch k.Key() {
 		case tcell.KeyCtrlC, tcell.KeyEscape:
 			if k.Key() == tcell.KeyEscape && u.clearSelectorSearch() {

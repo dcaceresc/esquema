@@ -41,14 +41,18 @@ func (u *UI) languageMenu() {
 				}
 				u.cfg = next
 				u.dismiss()
-				u.search.SetLabel(u.tr("Find: "))
-				u.kind.SetLabel(u.tr("Type: "))
-				index, _ := u.kind.GetCurrentOption()
-				u.kind.SetOptions(u.kindOptions(), func(string, int) { u.filterObjects() }).SetCurrentOption(index)
-				u.refreshBars()
+				u.refreshLanguage()
 			})
 	}
 	u.popup(list, 50, 7)
+}
+
+func (u *UI) refreshLanguage() {
+	u.search.SetLabel(u.tr("Find: "))
+	u.kind.SetLabel(u.tr("Type: "))
+	index, _ := u.kind.GetCurrentOption()
+	u.kind.SetOptions(u.kindOptions(), func(string, int) { u.filterObjects() }).SetCurrentOption(index)
+	u.refreshBars()
 }
 
 func (u *UI) spanishHelp() map[string]string {
@@ -57,7 +61,7 @@ func (u *UI) spanishHelp() map[string]string {
 		"Editor":          "i INSERT · Esc NORMAL · v VISUAL · h/j/k/l · w/b · 0/$ · gg/G · yy/dd · y/d · p · u · Ctrl+R\nCtrl+Space IntelliSense; Tab/Enter aceptar. F5 ejecuta selección o script completo. * indica cambios sin guardar.\nAlt+Z activa/desactiva el ajuste de línea. Los números indican líneas reales del SQL. Ambas preferencias se guardan y aparecen en Espacio u.",
 		"Objects":         "Buscar texto continuo en el nombre, esquema o tipo; separa los términos con espacios. Clic o Enter abre definiciones, incluido CREATE TABLE para tablas, sin ejecutar SQL. Los grupos se expanden/contraen.\nEspacio s i / s q / s r / s g: insertar nombre, generar SELECT, actualizar o alternar catálogo plano. Nueva plantilla de tabla prepara CREATE TABLE en el editor; revisa y ejecuta con F5.",
 		"Results":         "Las filas se reciben continuamente. La grilla permanece al inicio y se actualizan el contador y el tiempo transcurrido. Pulsa Espacio x desde Resultados para solicitar la cancelación y conservar las filas recibidas.\nHacer clic en una celda de datos solo mueve el foco. Enter marca una celda, columna o fila; hacer clic en una cabecera o número de fila también lo marca. Shift+flechas o arrastrar marca un rectángulo. Mover el foco limpia el rectángulo del ratón, pero no el del teclado. Ctrl+A marca todos los datos; Esc limpia la selección. v marca un rango de filas completas; usa las flechas para ampliarlo. Ctrl+C o y copia sin cabeceras la selección o, si no hay nada marcado, la celda, fila o columna en foco. Y copia el mismo ámbito con cabeceras. Espacio en la grilla enfocada abre el menú de Resultados sin cambiar la selección; Esc o Retroceso lo cierra. En el menú, Y copia con cabeceras, h copia solo las cabeceras y v inicia o quita un rango de filas completas. Desde el editor en modo NORMAL, abre el mismo menú con Espacio r. La paleta Acciones también ofrece Copiar con cabeceras y Copiar solo cabeceras. NULL es SQL NULL; cadena vacía es \"\".\n/ buscar · s/S orden léxico de filas recibidas · [/] conjuntos · e exportar · Y copiar con cabeceras · r/R fila · c celda · v seleccionar rango · +/- ancho de columna\nCopia y CSV son seguros por defecto para hojas de cálculo: la protección ' se aplica al nombre de columna y al valor; el menú de exportación ofrece CSV literal, que deja ambos intactos. Se antepone ' a texto que empieza por =, +, - o @ tras espacios/controles. NUL se representa como \\0. JSON conserva su formato. La tecla e propone Selección si hay una selección activa o Resultado completo si no la hay. CSV, JSON y XLSX respetan el orden visible.",
-		"Connections":     "F2 perfiles y carpetas · / buscar · a añadir · e editar · n carpeta · r renombrar · d eliminar carpeta vacía · f favorito\nF2 abre Conexiones. Con una sesión activa, F3 abre el selector de bases y F4 abre el Catálogo. / filtra; Esc limpia la búsqueda o cierra el selector.\nEspacio d b también abre el selector de bases. La nueva conexión sustituye la anterior solo tras conectar correctamente. Conserva SQL; no conserva transacciones, variables ni tablas temporales.\nSi cambias motor, servidor, puerto o usuario, vuelve a escribir la contraseña antes de probar o guardar.\nEspacio u C: flechas vista previa, Enter guardar, Esc restaurar. Los comandos Ex están desactivados. F1 abre la ayuda. Espacio b d cierra la pestaña activa; Espacio q sale y conserva los borradores. Ctrl+C copia o cancela diálogo.",
+		"Connections":     "F2 perfiles y carpetas · / buscar · a añadir · e editar · n carpeta · r renombrar · d eliminar carpeta vacía · f favorito\nF2 abre Conexiones. Con una sesión activa, F3 abre el selector de bases y F4 abre el Catálogo. / filtra; Esc limpia la búsqueda o cierra el selector.\nEspacio d b también abre el selector de bases. La nueva conexión sustituye la anterior solo tras conectar correctamente. Conserva SQL; no conserva transacciones, variables ni tablas temporales.\nSi cambias motor, servidor, puerto o usuario, vuelve a escribir la contraseña antes de probar o guardar.\nEspacio u abre Configuración a pantalla completa. Los comandos Ex están desactivados. F1 abre la ayuda. Espacio b d cierra la pestaña activa; Espacio q sale y conserva los borradores. Ctrl+C copia o cancela diálogo.",
 	}
 	intro["Connections"] += "\ne edita la conexión o carpeta seleccionada; r también edita carpetas. n y la edición de carpetas ofrecen Nombre, Grupo padre (o Raíz) y Color."
 	intro["Editor"] += "\nCtrl+C copia la selección SQL al portapapeles del sistema; sin selección muestra un aviso y no copia nada. Conserva texto, selección y deshacer; funciona aunque haya una consulta en curso. NUL se representa como \\0 solo en el texto copiado."
@@ -70,7 +74,7 @@ func (u *UI) spanishHelp() map[string]string {
 	intro["Results"] += "\nEn una pestaña dedicada a Resultados, Ctrl+J y Ctrl+K cambian de pestaña. Espacio d cierra la pestaña."
 	intro["Results"] += "\nExcel (.xlsx) guarda cabeceras y valores como texto, no como fórmulas, y deja NULL en blanco.\nEl encabezado de Resultados indica si los resultados son parciales o corresponden al SQL anterior. El destino sigue en la barra superior."
 	intro["All shortcuts"] = strings.Join([]string{intro["Getting started"], intro["Editor"], intro["Objects"], intro["Results"], intro["Connections"],
-		"Espacio x desde Resultados o el editor en NORMAL para cancelar y esperar al controlador · Espacio c m alternar editor a pantalla completa · Espacio en el editor NORMAL abre acciones; Enfoca el editor en NORMAL para abrir los comandos de Espacio. En INSERT, Espacio escribe\nCtrl+N nueva sesión · Ctrl+J / Ctrl+K pestaña anterior / siguiente · Ctrl+O abrir · Ctrl+S guardar en la ruta actual · Ctrl+Shift+S guardar como\nEspacio abre c editor, r resultados, d conexiones, s catálogo, f archivos, b pestañas y u configuración. Espacio x cancela y Espacio q sale. F1 abre la ayuda. Retroceso vuelve al grupo; Esc cancela.\nSQL Server: GO separa lotes. MySQL: DELIMITER en rutinas. PostgreSQL: cuerpos con dollar quoting.\nHistorial opcional; puede guardar literales sensibles. Contraseñas en el almacén del sistema. Errores técnicos se conservan en el idioma del controlador."},
+		"Espacio x desde Resultados o el editor en NORMAL para cancelar y esperar al controlador · Espacio c m alternar editor a pantalla completa · Espacio en el editor NORMAL abre acciones; Enfoca el editor en NORMAL para abrir los comandos de Espacio. En INSERT, Espacio escribe\nCtrl+N nueva sesión · Ctrl+J / Ctrl+K pestaña anterior / siguiente · Ctrl+O abrir · Ctrl+S guardar en la ruta actual · Ctrl+Shift+S guardar como\nEspacio abre los grupos c editor, r resultados, d conexiones, s catálogo, f archivos y b pestañas. Espacio u abre Configuración. Espacio x cancela y Espacio q sale. F1 abre la ayuda. Retroceso vuelve al grupo; Esc cancela.\nSQL Server: GO separa lotes. MySQL: DELIMITER en rutinas. PostgreSQL: cuerpos con dollar quoting.\nHistorial opcional; puede guardar literales sensibles. Contraseñas en el almacén del sistema. Errores técnicos se conservan en el idioma del controlador."},
 		"\n\n")
 	return intro
 }
@@ -81,6 +85,7 @@ var spanish = map[string]string{
 	"Files": "Archivos", "Tabs": "Pestañas", "Catalog": "Catálogo", "Preferences": "Preferencias",
 	"Space":                                         "Espacio",
 	"Esc close":                                     "Esc cerrar",
+	"Esc back":                                      "Esc volver",
 	"Backspace back":                                "Retroceso volver",
 	"Esc or Backspace to close":                     "Esc o Retroceso para cerrar",
 	"Select SQL text before copying":                "Selecciona texto SQL antes de copiar",
@@ -234,7 +239,7 @@ var spanish = map[string]string{
 	"Close this tab's connection":                                                 "Cierra la conexión de esta pestaña",
 	"Create a procedure in the editor":                                            "Crear procedimiento en el editor",
 	"Create a table in the editor; review and execute with F5":                    "Crear tabla en el editor; revisar y ejecutar con F5",
-	"Space u C · / search, Enter save, Esc restore":                                      "Espacio u C · / buscar, Enter guardar, Esc restaurar",
+	"/ search, Enter save, Esc restore":                                      "/ buscar, Enter guardar, Esc restaurar",
 	"F1 · context and shortcut search":                                            "F1 · búsqueda de ayuda y atajos",
 	"Select all results":                                                          "Seleccionar todos los resultados",
 	"Ctrl+A in results · mark every data cell":                                    "Ctrl+A en resultados · marcar todas las celdas de datos",
@@ -418,7 +423,35 @@ var spanish = map[string]string{
 	"Restore tabs and drafts to enable recovery.": "Activa la restauración de pestañas y borradores para habilitar la recuperación.",
 	"Local copies may contain sensitive SQL.":     "Las copias locales pueden contener SQL sensible.",
 	"Could not save settings":                     "No se pudo guardar la configuración",
-	"Open Settings with Space u s to manage session restore and draft recovery.": "Abre Configuración con Espacio u s para gestionar la restauración de la sesión y la recuperación de borradores.",
+	"Press Space u to open full-screen Settings.": "Pulsa Espacio u para abrir Configuración a pantalla completa.",
+	"Application preferences": "Preferencias de Esquema",
+	"Appearance": "Apariencia",
+	"Categories": "Categorías",
+	"Theme": "Tema",
+	"Language": "Idioma",
+	"SQL execution": "Ejecución SQL",
+	"Confirmation": "Confirmación",
+	"Likely writes in PROD": "Escrituras probables en PROD",
+	"Restore tabs and drafts": "Restaurar pestañas y borradores",
+	"Recover after a crash": "Recuperar tras un cierre forzado",
+	"Detection of likely writes in PROD is heuristic.": "La detección de escrituras probables en PROD es heurística.",
+	"Local data": "Datos locales",
+	"SQL history": "Historial SQL",
+	"Error log": "Registro de errores",
+	"Summary": "Resumen",
+	"Full": "Completo",
+	"SQL history and full error logs may contain sensitive data.": "El historial SQL y el registro completo pueden contener datos sensibles.",
+	"Choose the interface theme and language.": "Personaliza el tema y el idioma de la interfaz.",
+	"Adjust how SQL is displayed.": "Ajusta cómo se muestra el SQL.",
+	"Choose what to keep between sessions.": "Decide qué conservar entre sesiones.",
+	"Choose when to review the destination of an F5 execution.": "Elige cuándo revisar el destino de una ejecución con F5.",
+	"Control what information is stored on this computer.": "Controla qué información se guarda en este equipo.",
+	"Editor preview": "Vista previa del editor",
+	"Yes": "Sí",
+	"Unsaved changes": "Cambios sin guardar",
+	"Save or cancel changes before opening connections.": "Guarda o cancela los cambios antes de abrir Conexiones.",
+	"↑↓ Categories · Enter Open · Esc Close": "↑↓ Categorías · Enter Abrir · Esc Cerrar",
+	"Tab Fields · Ctrl+S Save · Esc Categories": "Tab Campos · Ctrl+S Guardar · Esc Categorías",
 
 	"Session lost":                                        "Sesión perdida",
 	"Previous session":                                    "Sesión anterior",
