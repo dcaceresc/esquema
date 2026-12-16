@@ -450,8 +450,7 @@ var spanish = map[string]string{
 	"Yes": "Sí",
 	"Unsaved changes": "Cambios sin guardar",
 	"Save or cancel changes before opening connections.": "Guarda o cancela los cambios antes de abrir Conexiones.",
-	"↑↓ Categories · Enter Open · Esc Close": "↑↓ Categorías · Enter Abrir · Esc Cerrar",
-	"Tab Fields · Ctrl+S Save · Esc Categories": "Tab Campos · Ctrl+S Guardar · Esc Categorías",
+	"Ctrl+S Save": "Ctrl+S Guardar",
 
 	"Session lost":                                        "Sesión perdida",
 	"Previous session":                                    "Sesión anterior",

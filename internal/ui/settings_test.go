@@ -211,8 +211,11 @@ func TestSettingsThemePreviewRestoresSavedTheme(t *testing.T) {
 	selectMocha()
 	u.app.ForceDraw()
 	mocha := resolveTheme("catppuccin-mocha")
-	_, _, style, _ := screen.GetContent(2, 1)
-	accent, chrome, _ := style.Decompose()
+	_, _, headerStyle, _ := screen.GetContent(2, 0)
+	_, accent, _ := headerStyle.Decompose()
+	_, height := screen.Size()
+	_, _, statusStyle, _ := screen.GetContent(2, height-2)
+	_, chrome, _ := statusStyle.Decompose()
 	_, editor, _ := u.active().Editor.Area.GetTextStyle().Decompose()
 	if u.palette.ID != mocha.ID || accent.Hex() != 0x89b4fa || chrome.Hex() != 0x181825 || editor.Hex() != 0x1e1e2e || savedTheme.Accent.Hex() != 0xebbcba {
 		t.Fatalf("unexpected preview colors: theme=%s accent=%x chrome=%x editor=%x", u.palette.ID, accent.Hex(), chrome.Hex(), editor.Hex())
@@ -282,7 +285,7 @@ func TestLeaderSettingsOccupyTheTerminal(t *testing.T) {
 	}
 }
 
-func TestSettingsShowsTheProposedLayout(t *testing.T) {
+func TestSettingsUsesWorkspaceLayout(t *testing.T) {
 	u, screen := modeTestUI(t)
 	u.cfg.Language = "es"
 	screen.SetSize(100, 30)
@@ -292,11 +295,15 @@ func TestSettingsShowsTheProposedLayout(t *testing.T) {
 	rows := strings.Split(screenText(screen), "\n")
 	_, _, _, headerHeight := panel.header.GetRect()
 	_, _, _, footerHeight := panel.footer.GetRect()
-	if headerHeight != 3 || footerHeight != 3 || !strings.Contains(rows[2], "────") || !strings.Contains(rows[27], "────") {
-		t.Fatalf("expected three-row bars with separators, got %d and %d", headerHeight, footerHeight)
+	if headerHeight != 1 || footerHeight != 1 {
+		t.Fatalf("expected one row per bar, got %d and %d", headerHeight, footerHeight)
 	}
-	if strings.TrimSpace(rows[0]) != "" || strings.TrimSpace(rows[1]) != ">_  esquema  /  Configuración" {
-		t.Fatalf("unexpected settings header: %q / %q", rows[0], rows[1])
+	if strings.TrimSpace(rows[0]) != "Esquema · Configuración" {
+		t.Fatalf("unexpected settings header: %q", rows[0])
+	}
+	if !strings.Contains(rows[1], "> Categorías") || !strings.Contains(rows[1], "Apariencia") ||
+		panel.nav.GetBorderColor() != u.palette.Accent || panel.detail.GetBorderColor() != u.palette.Border {
+		t.Fatalf("expected the category panel to have the focus: %q", rows[1])
 	}
 	if panel.menu.GetItemCount() != 5 || strings.Contains(screenText(screen), "Conexiones") {
 		t.Fatal("the settings category list should exclude Connections")
@@ -305,10 +312,10 @@ func TestSettingsShowsTheProposedLayout(t *testing.T) {
 	if label, value := strings.Index(rows[y], "Tema"), strings.Index(rows[y], "Tokyo Night"); label < x || value < label+30 || !strings.Contains(rows[y-1], "─") {
 		t.Fatalf("setting row does not separate the label and control: %q", rows[y])
 	}
-	if !strings.Contains(rows[28], "Cancelar") || !strings.HasSuffix(strings.TrimSpace(rows[28]), "Guardar") || strings.TrimSpace(rows[29]) != "" {
-		t.Fatalf("missing centered actions in the bottom-right footer: %q / %q", rows[28], rows[29])
+	if strings.TrimSpace(rows[28]) != "" || !strings.Contains(rows[29], "Ctrl+S Guardar") || !strings.Contains(rows[29], "Esc cerrar") || !strings.Contains(rows[29], "Cancelar") {
+		t.Fatalf("unexpected status and shortcut rows: %q / %q", rows[28], rows[29])
 	}
-	for _, text := range []string{"▎ Apariencia", "Personaliza el tema y el idioma de la interfaz.", "Vista previa del editor", "ORDER BY created_at;"} {
+	for _, text := range []string{"Personaliza el tema y el idioma de la interfaz.", "Vista previa del editor", "ORDER BY created_at;"} {
 		if !strings.Contains(strings.Join(rows, "\n"), text) {
 			t.Errorf("missing settings content: %q", text)
 		}
@@ -316,15 +323,27 @@ func TestSettingsShowsTheProposedLayout(t *testing.T) {
 
 	enterSettingsSection(t, u, settingsEditor)
 	u.app.ForceDraw()
+	if panel.nav.GetBorderColor() != u.palette.Border || panel.detail.GetBorderColor() != u.palette.Accent || !strings.Contains(screenText(screen), "> Editor") {
+		t.Fatal("focus indication did not move to the details panel")
+	}
 	if !strings.Contains(panel.note.GetText(true), "1  SELECT") {
 		t.Fatal("editor preview did not display line numbers")
 	}
 	dispatchModified(u, tcell.KeyTab, 0, 0)
 	dispatchModified(u, tcell.KeyRune, ' ', 0)
+	u.app.ForceDraw()
+	rows = strings.Split(screenText(screen), "\n")
+	if !strings.Contains(rows[28], "Cambios sin guardar") || !strings.Contains(rows[29], "Esc volver") || !strings.Contains(rows[29], "Ctrl+S Guardar") {
+		t.Fatalf("expected feedback above the active shortcuts: %q / %q", rows[28], rows[29])
+	}
 	if strings.Contains(panel.note.GetText(true), "1  SELECT") {
 		t.Fatal("editor preview did not reflect the pending line-number change")
 	}
-	dispatchModified(u, tcell.KeyEscape, 0, 0)
+	x, y, _, _ = panel.back.GetRect()
+	u.pages.MouseHandler()(tview.MouseLeftClick, tcell.NewEventMouse(x+1, y, tcell.Button1, 0), func(p tview.Primitive) { u.app.SetFocus(p) })
+	if !panel.menu.HasFocus() {
+		t.Fatal("the footer's Escape shortcut did not return focus to the categories")
+	}
 	u.app.ForceDraw()
 	cancel := panel.form.GetButton(panel.form.GetButtonCount() - 1)
 	x, y, _, _ = cancel.GetRect()

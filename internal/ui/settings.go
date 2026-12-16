@@ -60,37 +60,38 @@ func settingsLogMode(mode diagnostic.LogMode) diagnostic.LogMode {
 
 type settingsPanel struct {
 	*tview.Flex
-	ui                                                 *UI
-	menu                                               *tview.List
-	body, nav, detail                                  *tview.Flex
-	form                                               *settingsFields
-	sectionTitle, description, caption, note, feedback *tview.TextView
-	header, footer                                     *tview.Box
-	menuTitle                                          *tview.TextView
-	section                                            settingsSection
-	original, draft                                    settingsValues
-	menuWidth                                          int
+	ui                           *UI
+	menu                         *tview.List
+	body, nav, detail, footer    *tview.Flex
+	form                         *settingsFields
+	header, description, caption *tview.TextView
+	note, feedback               *tview.TextView
+	back                         *footerShortcut
+	section                      settingsSection
+	original, draft              settingsValues
+	menuWidth                    int
 }
 
 func (u *UI) openSettings() {
 	values := readSettings(u.cfg)
 	p := &settingsPanel{
 		Flex: tview.NewFlex().SetDirection(tview.FlexRow), ui: u,
-		menu: tview.NewList().ShowSecondaryText(false).SetHighlightFullLine(true).SetSelectedFocusOnly(false).SetUseStyleTags(true, false),
+		menu: tview.NewList().ShowSecondaryText(false).SetHighlightFullLine(true),
 		body: tview.NewFlex(), nav: tview.NewFlex().SetDirection(tview.FlexRow), detail: tview.NewFlex().SetDirection(tview.FlexRow),
-		header: tview.NewBox(), footer: tview.NewBox(),
-		menuTitle:    tview.NewTextView().SetText("  " + u.tr("Categories")),
-		sectionTitle: tview.NewTextView().SetDynamicColors(true), description: tview.NewTextView().SetWordWrap(true),
+		header: tview.NewTextView().SetDynamicColors(true).SetWrap(false), footer: tview.NewFlex(),
+		back: u.footerButton(tcell.KeyEscape), description: tview.NewTextView().SetWordWrap(true),
 		caption: tview.NewTextView().SetText(u.tr("Editor preview")),
-		note:    tview.NewTextView().SetWordWrap(true), feedback: tview.NewTextView().SetWordWrap(true),
+		note:    tview.NewTextView().SetWordWrap(true), feedback: tview.NewTextView().SetWrap(false),
 		original: values, draft: values,
 	}
-	p.nav.AddItem(p.menuTitle, 2, 0, false).AddItem(p.menu, 0, 1, true)
+	p.nav.SetBorder(true)
+	p.detail.SetBorder(true)
+	p.nav.AddItem(p.menu, 0, 1, true)
 	p.menu.SetBorderPadding(0, 0, 1, 1)
 	for _, name := range settingsSections {
 		label := u.tr(name)
 		p.menuWidth = max(p.menuWidth, tview.TaggedStringWidth(label)+4)
-		p.menu.AddItem("  "+label, "", 0, nil)
+		p.menu.AddItem(label, "", 0, nil)
 	}
 	selectSection := func(index int, _, _ string, _ rune) {
 		if p.section != settingsSection(index) {
@@ -104,7 +105,7 @@ func (u *UI) openSettings() {
 	})
 	p.showSection(settingsAppearance)
 	p.body.AddItem(p.nav, p.menuWidth, 0, true).AddItem(p.detail, 0, 1, false)
-	p.AddItem(p.header, 3, 0, false).AddItem(p.body, 0, 1, true).AddItem(p.footer, 3, 0, false)
+	p.AddItem(p.header, 1, 0, false).AddItem(p.body, 0, 1, true).AddItem(p.feedback, 1, 0, false).AddItem(p.footer, 1, 0, false)
 	u.showDialog(p, nil, pickerNone)
 	u.dialogCancel = func() {
 		saved := resolveTheme(u.cfg.Theme).ID
@@ -154,7 +155,6 @@ func (p *settingsPanel) showSection(section settingsSection) {
 	u := p.ui
 	p.form = &settingsFields{Form: tview.NewForm(), ui: u}
 	p.form.SetBorderPadding(0, 0, 0, 0)
-	p.sectionTitle.SetText("[::b]" + u.tr(settingsSections[section]))
 	p.description.SetText(u.tr(settingsDescriptions[section]))
 	p.detail.Clear()
 	p.note.SetText("").SetDynamicColors(false)
@@ -196,9 +196,11 @@ func (p *settingsPanel) showSection(section settingsSection) {
 		p.choice("Error log", []string{"Summary", "Full", "Off"}, slices.Index(settingsLogModes, draft.diagnostics), func(i int) { draft.diagnostics = settingsLogModes[i] })
 		p.note.SetText(u.tr("SQL history and full error logs may contain sensitive data."))
 	}
-	p.form.AddButton(u.tr("Save"), p.save).AddButton(u.tr("Cancel"), u.dismiss)
-	p.detail.AddItem(p.sectionTitle, 1, 0, false).AddItem(p.description, 2, 0, false).
-		AddItem(p.form, 0, 0, true).AddItem(p.caption, 0, 0, false).AddItem(p.note, 0, 0, false)
+	p.form.AddButton(u.tr("Ctrl+S Save"), p.save).AddButton(u.tr("Cancel"), u.dismiss)
+	p.footer.Clear().AddItem(&footerShortcut{p.form.GetButton(0)}, 0, 0, false).
+		AddItem(p.back, 0, 0, false).AddItem(&footerShortcut{p.form.GetButton(1)}, 0, 0, false)
+	p.detail.AddItem(p.description, 2, 0, false).AddItem(p.form, 0, 0, true).
+		AddItem(p.caption, 0, 0, false).AddItem(p.note, 0, 0, false)
 	u.style(p.detail)
 	p.styleLayout()
 }

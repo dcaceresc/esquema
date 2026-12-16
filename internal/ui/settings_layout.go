@@ -69,21 +69,11 @@ func (p *settingsPanel) Draw(screen tcell.Screen) {
 		p.body.ResizeItem(p.detail, 0, 1)
 	}
 
-	barRows := min(3, max(1, height/5))
-	p.ResizeItem(p.header, barRows, 0)
-	p.ResizeItem(p.footer, barRows, 0)
-	bodyHeight := max(0, height-2*barRows)
-	p.menu.ShowSecondaryText(bodyHeight >= len(settingsSections)*2+3)
-	p.layoutSection(detailWidth, bodyHeight)
+	bodyHeight := max(0, height-3)
+	p.layoutSection(detailWidth, max(0, bodyHeight-2))
+	p.updatePanelBorders()
+	p.layoutFooter(width)
 	p.Flex.Draw(screen)
-	if !compact {
-		x, y, w, h := p.nav.GetRect()
-		for row := y; w > 0 && row < y+h; row++ {
-			screen.SetContent(x+w-1, row, '│', nil, tcell.StyleDefault.Foreground(p.ui.palette.Border).Background(p.ui.palette.Chrome))
-		}
-	}
-	p.drawHeader(screen)
-	p.drawFooter(screen)
 	for index := 0; index < p.form.GetFormItemCount(); index++ {
 		if field, ok := p.form.GetFormItem(index).(*tview.DropDown); ok && field.IsOpen() && field.HasFocus() {
 			field.Draw(screen)
@@ -93,7 +83,7 @@ func (p *settingsPanel) Draw(screen tcell.Screen) {
 
 func (p *settingsPanel) layoutSection(width, height int) {
 	xPad := min(2, max(0, width/18))
-	p.detail.SetBorderPadding(1, 0, xPad, xPad)
+	p.detail.SetBorderPadding(0, 0, xPad, xPad)
 	if p.section == settingsSession {
 		restore, recover := "Restore tabs and drafts at startup", "Recover drafts after a crash"
 		if width < 49 {
@@ -104,9 +94,9 @@ func (p *settingsPanel) layoutSection(width, height int) {
 	}
 	descriptionRows := min(2, max(0, height-7))
 	p.detail.ResizeItem(p.description, descriptionRows, 0)
-	formRows := min(max(0, height-descriptionRows-2), p.form.GetFormItemCount()*2)
+	formRows := min(max(0, height-descriptionRows), p.form.GetFormItemCount()*2)
 	p.detail.ResizeItem(p.form, formRows, 0)
-	noteRows := max(0, height-formRows-descriptionRows-2)
+	noteRows := max(0, height-formRows-descriptionRows)
 	captionRows := 0
 	if p.hasPreview() && noteRows > 1 {
 		captionRows = 1
@@ -119,94 +109,63 @@ func (p *settingsPanel) layoutSection(width, height int) {
 
 func (p *settingsPanel) styleLayout() {
 	palette := p.ui.palette
-	p.header.SetBackgroundColor(palette.Chrome)
-	p.footer.SetBackgroundColor(palette.Chrome)
-	p.nav.SetBackgroundColor(palette.Chrome)
-	p.menu.SetBackgroundColor(palette.Chrome)
-	p.menu.SetMainTextStyle(tcell.StyleDefault.Foreground(palette.Foreground).Background(palette.Chrome))
-	for index, name := range settingsSections {
-		marker := "  "
-		if settingsSection(index) == p.section {
-			marker = "[" + colorTag(palette.Accent) + "]▎[-] "
-		}
-		p.menu.SetItemText(index, marker+tview.Escape(p.ui.tr(name)), "")
-	}
-	p.menuTitle.SetBackgroundColor(palette.Chrome).SetBorderPadding(1, 0, 0, 0)
-	p.menuTitle.SetTextColor(palette.Muted)
+	p.header.SetText(fmt.Sprintf("[%s:%s] Esquema · %s [-:-]", colorTag(palette.Background), colorTag(palette.Accent), tview.Escape(p.ui.tr("Settings"))))
 	p.description.SetTextColor(palette.Muted)
 	p.caption.SetTextColor(palette.Muted)
-	p.feedback.SetBackgroundColor(palette.Chrome)
+	p.feedback.SetBackgroundColor(palette.Chrome).SetBorderPadding(0, 0, 1, 0)
 	p.feedback.SetTextColor(palette.Foreground)
+	p.ui.style(p.footer)
 	if p.hasPreview() {
 		p.previewTheme()
 	}
 }
 
-func (p *settingsPanel) drawHeader(screen tcell.Screen) {
-	x, y, width, height := p.header.GetRect()
-	if width <= 2 || height < 1 {
-		return
-	}
+func (p *settingsPanel) updatePanelBorders() {
 	palette := p.ui.palette
-	if height > 1 {
-		settingsRule(screen, x, y+height-1, width, palette.Border)
+	for _, panel := range []struct {
+		view    *tview.Flex
+		label   string
+		focused bool
+	}{
+		{p.nav, p.ui.tr("Categories"), p.menu.HasFocus()},
+		{p.detail, p.ui.tr(settingsSections[p.section]), p.form.HasFocus()},
+	} {
+		border, title, prefix := palette.Border, palette.Muted, ""
+		if panel.focused {
+			border, title, prefix = palette.Accent, palette.Accent, "> "
+		}
+		panel.view.SetBorderColor(border).SetTitleColor(title).SetTitle(" " + prefix + panel.label + " ")
 	}
-	row := y + (height-1)/2
-	label := "[" + colorTag(palette.Accent) + "::b]>_[-]  esquema  /  " + p.ui.tr("Settings")
-	tview.Print(screen, label, x+2, row, width-2, tview.AlignLeft, palette.Foreground)
+	selected := tcell.StyleDefault.Foreground(palette.Muted).Background(palette.Surface)
+	if p.menu.HasFocus() {
+		selected = selected.Foreground(palette.SelectedText).Background(palette.Selection)
+	}
+	p.menu.SetSelectedStyle(selected)
 }
 
-func (p *settingsPanel) drawFooter(screen tcell.Screen) {
-	x, y, width, height := p.footer.GetRect()
-	if width <= 2 || height < 1 {
-		return
-	}
+func (p *settingsPanel) layoutFooter(width int) {
 	palette := p.ui.palette
-	if height > 1 {
-		settingsRule(screen, x, y, width, palette.Border)
-	}
-	row, right := y+height/2, x+width-2
-	last := p.form.GetButtonCount() - 1
-	for _, index := range []int{last - 1, last} {
-		button := p.form.GetButton(index)
-		buttonWidth := min(tview.TaggedStringWidth(button.GetLabel())+4, max(0, right-x))
-		right -= buttonWidth
-		button.SetRect(right, row, buttonWidth, 1)
-		if index == last-1 {
-			button.SetStyle(tcell.StyleDefault.Foreground(palette.Background).Background(palette.Accent))
-			button.SetActivatedStyle(tcell.StyleDefault.Foreground(palette.Background).Background(palette.Accent).Bold(true).Underline(true))
-		}
-		button.Draw(screen)
-		right = max(x, right-1)
-	}
-
-	hint, shortHint := "↑↓ Categories · Enter Open · Esc Close", "Esc close"
+	back := "Esc close"
 	if p.form.HasFocus() {
-		hint, shortHint = "Tab Fields · Ctrl+S Save · Esc Categories", "Esc back"
+		back = "Esc back"
 	}
-	label := p.ui.tr(hint)
-	available := max(0, right-x-2)
-	if feedback := p.feedback.GetText(false); feedback != "" {
-		feedbackWidth := tview.TaggedStringWidth(feedback)
-		if hintWidth := tview.TaggedStringWidth(label); hintWidth+3+feedbackWidth <= available {
-			tview.Print(screen, label, x+2, row, hintWidth, tview.AlignLeft, palette.Muted)
-			p.feedback.SetRect(right-feedbackWidth, row, feedbackWidth, 1)
-		} else {
-			p.feedback.SetRect(x+2, row, available, 1)
-		}
-		p.feedback.Draw(screen)
-		return
+	p.back.SetLabel(p.ui.tr(back))
+	remaining := width
+	for index := 0; index < p.footer.GetItemCount(); index++ {
+		button := p.footer.GetItem(index).(*footerShortcut)
+		button.SetActivatedStyle(tcell.StyleDefault.Foreground(palette.SelectedText).Background(palette.Selection))
+		buttonWidth := min(tview.TaggedStringWidth(button.GetLabel())+2, remaining)
+		p.footer.ResizeItem(button, buttonWidth, 0)
+		remaining -= buttonWidth
 	}
-	if tview.TaggedStringWidth(label) > available {
-		label = p.ui.tr(shortHint)
-	}
-	tview.Print(screen, label, x+2, row, available, tview.AlignLeft, palette.Muted)
 }
 
 func (p *settingsPanel) MouseHandler() func(tview.MouseAction, *tcell.EventMouse, func(tview.Primitive)) (bool, tview.Primitive) {
 	return p.WrapMouseHandler(func(action tview.MouseAction, event *tcell.EventMouse, setFocus func(tview.Primitive)) (bool, tview.Primitive) {
 		if p.footer.InRect(event.Position()) {
-			return p.form.MouseHandler()(action, event, setFocus)
+			if consumed, capture := p.form.MouseHandler()(action, event, setFocus); consumed {
+				return consumed, capture
+			}
 		}
 		return p.Flex.MouseHandler()(action, event, setFocus)
 	})
