@@ -1,5 +1,5 @@
 {
-  "theme": "tokyo-night",
+  "theme": "dracula",
   "language": "es",
   "editor": {"word_wrap": false, "line_numbers": true},
   "folders": ["DEV", "QA", "PROD"],

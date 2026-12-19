@@ -11,6 +11,18 @@ import (
 	"testing"
 )
 
+func TestResolveTheme(t *testing.T) {
+	for _, tc := range []struct{ id, want string }{
+		{"", "dracula"},
+		{"unknown", "dracula"},
+		{"tokyo-night", "tokyo-night"},
+	} {
+		if got := resolveTheme(tc.id).ID; got != tc.want {
+			t.Errorf("resolveTheme(%q).ID = %q, want %q", tc.id, got, tc.want)
+		}
+	}
+}
+
 func TestThemePreviewCancelAndSavePreserveWorkspace(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	u := New(path, config.Config{Profiles: []config.Profile{{Name: "db", Folder: "DEV", Engine: "postgres", Host: "localhost", User: "u", CredentialID: "secret-id"}}})
@@ -37,7 +49,7 @@ func TestThemePreviewCancelAndSavePreserveWorkspace(t *testing.T) {
 		t.Fatal("preview wrote settings")
 	}
 	u.pages.InputHandler()(tcell.NewEventKey(tcell.KeyEscape, 0, 0), func(p tview.Primitive) { u.app.SetFocus(p) })
-	if u.palette.ID != "tokyo-night" || u.cfg.Theme != "" {
+	if u.palette.ID != "dracula" || u.cfg.Theme != "" {
 		t.Fatal("cancel did not restore original theme")
 	}
 	u.chooseTheme()
@@ -164,7 +176,7 @@ func TestThemePickerShowsHighlightedSQLSample(t *testing.T) {
 		}
 		t.Fatalf("%s: SQL sample not visible at 80x24", p.ID)
 	}
-	check(resolveTheme("tokyo-night"))
+	check(resolveTheme("dracula"))
 	dispatchSelector(u, tcell.KeyRune, '/')
 	for _, r := range "mocha" {
 		dispatchSelector(u, tcell.KeyRune, r)

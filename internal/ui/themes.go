@@ -80,6 +80,8 @@ func (p Palette) ModeColor(mode string) tcell.Color {
 	}
 }
 
+var defaultPalette = palette("dracula", "Dracula", "#282a36", "#343746", "#f8f8f2", "#a7b1d2", "#bd93f9", "#6272a4", "#44475a", "#f8f8f2")
+
 var palettes = []Palette{
 	palette("tokyo-night", "Tokyo Night", "#1a1b26", "#24283b", "#c0caf5", "#787c99", "#7aa2f7", "#414868", "#33467c", "#c0caf5"),
 	palette("rose-pine", "Rosé Pine", "#191724", "#1f1d2e", "#e0def4", "#908caa", "#ebbcba", "#524f67", "#403d52", "#e0def4"),
@@ -87,7 +89,7 @@ var palettes = []Palette{
 	palette("gruvbox", "Gruvbox", "#282828", "#3c3836", "#ebdbb2", "#a89984", "#fabd2f", "#665c54", "#504945", "#fbf1c7"),
 	palette("light", "Light", "#f5f5f5", "#e7e9ef", "#24283b", "#6c7086", "#34548a", "#b3b7c9", "#c4d7ef", "#1a1b26"),
 	palette("classic", "Classic", "#000000", "#121212", "#ffffff", "#999999", "#87ceeb", "#5f87af", "#87ceeb", "#000000"),
-	palette("dracula", "Dracula", "#282a36", "#343746", "#f8f8f2", "#a7b1d2", "#bd93f9", "#6272a4", "#44475a", "#f8f8f2"),
+	defaultPalette,
 	palette("solarized-light", "Solarized Light", "#fdf6e3", "#eee8d5", "#40545a", "#51666f", "#005f87", "#8a9797", "#c6dddd", "#263a42"),
 	palette("catppuccin-mocha", "Catppuccin Mocha", "#1e1e2e", "#313244", "#cdd6f4", "#a6adc8", "#89b4fa", "#6c7086", "#45475a", "#cdd6f4"),
 	palette("everforest", "Everforest", "#2d353b", "#374145", "#d3c6aa", "#a7ad9c", "#7fbbb3", "#6d7b75", "#475258", "#f0e2c3"),
@@ -99,7 +101,7 @@ func resolveTheme(id string) Palette {
 			return p
 		}
 	}
-	return palettes[0]
+	return defaultPalette
 }
 func colorTag(c tcell.Color) string { return fmt.Sprintf("#%06x", c.Hex()) }
 func (u *UI) applyTheme(id string) {

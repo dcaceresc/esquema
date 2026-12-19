@@ -131,6 +131,7 @@ func TestSettingsApplyChangesAcrossSections(t *testing.T) {
 		t.Fatal("the wide layout did not show the categories next to the fields")
 	}
 	dispatchModified(u, tcell.KeyEnter, 0, 0)
+	dispatchModified(u, tcell.KeyHome, 0, 0)
 	dispatchModified(u, tcell.KeyDown, 0, 0)
 	dispatchModified(u, tcell.KeyEnter, 0, 0)
 	if panel.draft.theme != palettes[1].ID || u.palette.ID != palettes[1].ID || u.cfg.Theme != "" || panel.note.GetBackgroundColor() != palettes[1].Background {
@@ -309,7 +310,7 @@ func TestSettingsUsesWorkspaceLayout(t *testing.T) {
 		t.Fatal("the settings category list should exclude Connections")
 	}
 	x, y, _, _ := panel.form.GetFormItem(0).GetRect()
-	if label, value := strings.Index(rows[y], "Tema"), strings.Index(rows[y], "Tokyo Night"); label < x || value < label+30 || !strings.Contains(rows[y-1], "─") {
+	if label, value := strings.Index(rows[y], "Tema"), strings.Index(rows[y], "Dracula"); label < x || value < label+30 || !strings.Contains(rows[y-1], "─") {
 		t.Fatalf("setting row does not separate the label and control: %q", rows[y])
 	}
 	if strings.TrimSpace(rows[28]) != "" || !strings.Contains(rows[29], "Ctrl+S Guardar") || !strings.Contains(rows[29], "Esc cerrar") || !strings.Contains(rows[29], "Cancelar") {
