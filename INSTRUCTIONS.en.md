@@ -389,7 +389,7 @@ Under **Settings → Appearance**, choose a **Theme** to preview it across the i
 
 The connection (**F2**) and database (**F3**) pickers open with the list focused. Press **/** to filter; **Enter** picks the highlighted item. **Esc** from search clears the filter and returns to the list; from the list it closes the picker.
 
-Themes include Tokyo Night, Rosé Pine, Nord, Gruvbox, Light, Classic, Dracula, Solarized Light, Catppuccin Mocha, and Everforest. A theme changes panes, the editor, results, forms, and dialogs without disconnecting or replacing SQL. The selection persists. The JSON field `theme` accepts `tokyo-night`, `rose-pine`, `nord`, `gruvbox`, `light`, `classic`, `dracula`, `solarized-light`, `catppuccin-mocha`, or `everforest`; Dracula is the default when the field is missing, empty, or unknown.
+Themes include Tokyo Night, Rosé Pine, Nord, Gruvbox, Light, Classic, Dracula, Visual Studio Dark, Solarized Light, Catppuccin Mocha, and Everforest. A theme changes panes, the editor, results, forms, and dialogs without disconnecting or replacing SQL. The selection persists. The JSON field `theme` accepts `tokyo-night`, `rose-pine`, `nord`, `gruvbox`, `light`, `classic`, `dracula`, `visual-studio-dark`, `solarized-light`, `catppuccin-mocha`, or `everforest`; Dracula is the default when the field is missing, empty, or unknown.
 
 The cursor shape tries to switch from a block in NORMAL and VISUAL to a bar in INSERT, depending on terminal support. The mode indicator and border remain visible. No icons or special font are required.
 

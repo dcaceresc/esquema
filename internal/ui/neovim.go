@@ -212,7 +212,7 @@ func (u *UI) startEditor(t *Tab) {
 func (p Palette) neovimTheme() nvim.Theme {
 	return nvim.Theme{
 		Foreground: p.Foreground.Hex(), Background: p.Background.Hex(), Surface: p.Surface.Hex(),
-		Muted: p.Muted.Hex(), Accent: p.Accent.Hex(), Selection: p.Selection.Hex(), SelectedText: p.SelectedText.Hex(),
+		Muted: p.Muted.Hex(), Comment: p.Comment.Hex(), Accent: p.Accent.Hex(), Selection: p.Selection.Hex(), SelectedText: p.SelectedText.Hex(),
 		Keyword: p.Syntax.Keyword.Hex(), String: p.Syntax.String.Hex(), Number: p.Syntax.Number.Hex(),
 	}
 }

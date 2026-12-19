@@ -13,13 +13,14 @@ import (
 type Palette struct {
 	ID, Name                                                                        string
 	Background, Surface, Foreground, Muted, Accent, Border, Selection, SelectedText tcell.Color
-	Chrome, Insert, Visual                                                          tcell.Color
+	Chrome, Insert, Visual, Comment                                                 tcell.Color
 	Syntax                                                                          editor.SyntaxColors
 }
 
 func palette(id, name, bg, surface, fg, muted, accent, border, selection, selected string) Palette {
 	p := Palette{ID: id, Name: name, Background: tcell.GetColor(bg), Surface: tcell.GetColor(surface), Foreground: tcell.GetColor(fg), Muted: tcell.GetColor(muted), Accent: tcell.GetColor(accent), Border: tcell.GetColor(border), Selection: tcell.GetColor(selection), SelectedText: tcell.GetColor(selected)}
 	p.Chrome = p.Surface
+	p.Comment = p.Muted
 	insert, visual := "#9ece6a", "#bb9af7"
 	switch id {
 	case "rose-pine":
@@ -32,6 +33,9 @@ func palette(id, name, bg, surface, fg, muted, accent, border, selection, select
 		insert, visual = "#38761d", "#7b2cbf"
 	case "classic":
 		insert, visual = "#5fd787", "#af87ff"
+	case "visual-studio-dark":
+		p.Comment = tcell.GetColor("#6a9955")
+		insert, visual = "#4ec9b0", "#c586c0"
 	case "dracula":
 		insert, visual = "#50fa7b", "#ff79c6"
 	case "solarized-light":
@@ -55,7 +59,7 @@ func palette(id, name, bg, surface, fg, muted, accent, border, selection, select
 		keyword, str, number = "#fb4934", "#b8bb26", "#d3869b"
 	case "light":
 		keyword, str, number = "#0000ff", "#a31515", "#098658"
-	case "classic":
+	case "classic", "visual-studio-dark":
 		keyword, str, number = "#569cd6", "#ce9178", "#b5cea8"
 	case "dracula":
 		keyword, str, number = "#ff79c6", "#f1fa8c", "#bd93f9"
@@ -90,6 +94,7 @@ var palettes = []Palette{
 	palette("light", "Light", "#f5f5f5", "#e7e9ef", "#24283b", "#6c7086", "#34548a", "#b3b7c9", "#c4d7ef", "#1a1b26"),
 	palette("classic", "Classic", "#000000", "#121212", "#ffffff", "#999999", "#87ceeb", "#5f87af", "#87ceeb", "#000000"),
 	defaultPalette,
+	palette("visual-studio-dark", "Visual Studio Dark", "#1e1e1e", "#2d2d30", "#d4d4d4", "#a6a6a6", "#3399ff", "#3f3f46", "#264f78", "#ffffff"),
 	palette("solarized-light", "Solarized Light", "#fdf6e3", "#eee8d5", "#40545a", "#51666f", "#005f87", "#8a9797", "#c6dddd", "#263a42"),
 	palette("catppuccin-mocha", "Catppuccin Mocha", "#1e1e2e", "#313244", "#cdd6f4", "#a6adc8", "#89b4fa", "#6c7086", "#45475a", "#cdd6f4"),
 	palette("everforest", "Everforest", "#2d353b", "#374145", "#d3c6aa", "#a7ad9c", "#7fbbb3", "#6d7b75", "#475258", "#f0e2c3"),

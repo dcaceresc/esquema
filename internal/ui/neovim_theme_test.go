@@ -25,7 +25,7 @@ func TestNeovimUIRendersSQLWithSelectedTheme(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	for _, id := range []string{"tokyo-night", "light", "catppuccin-mocha", "rose-pine", "tokyo-night"} {
+	for _, id := range []string{"tokyo-night", "light", "visual-studio-dark", "catppuccin-mocha", "rose-pine", "tokyo-night"} {
 		u.app.QueueUpdateDraw(func() { u.applyTheme(id) })
 		p := resolveTheme(id)
 		deadline := time.After(2 * time.Second)
@@ -65,12 +65,12 @@ func TestNeovimUIRendersSQLWithSelectedTheme(t *testing.T) {
 					}
 				}
 			})
-			if keyword == p.Syntax.Keyword && identifier == p.Foreground && background == p.Background && comment == p.Muted {
+			if keyword == p.Syntax.Keyword && identifier == p.Foreground && background == p.Background && comment == p.Comment {
 				break
 			}
 			select {
 			case <-deadline:
-				t.Fatalf("%s: keyword=%v identifier=%v background=%v comment=%v; want %v/%v/%v/%v", id, keyword, identifier, background, comment, p.Syntax.Keyword, p.Foreground, p.Background, p.Muted)
+				t.Fatalf("%s: keyword=%v identifier=%v background=%v comment=%v; want %v/%v/%v/%v", id, keyword, identifier, background, comment, p.Syntax.Keyword, p.Foreground, p.Background, p.Comment)
 			case <-time.After(10 * time.Millisecond):
 			}
 		}

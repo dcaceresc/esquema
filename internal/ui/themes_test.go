@@ -23,6 +23,31 @@ func TestResolveTheme(t *testing.T) {
 	}
 }
 
+func TestVisualStudioDarkPreviewAndSave(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "config.json")
+	u := New(path, config.Config{})
+	defer u.cancel()
+	u.chooseTheme()
+	dispatchSelector(u, tcell.KeyRune, '/')
+	for _, r := range "visual studio" {
+		dispatchSelector(u, tcell.KeyRune, r)
+	}
+	p := u.palette
+	if p.ID != "visual-studio-dark" || u.cfg.Theme != "" {
+		t.Fatalf("unexpected preview %q or saved theme %q", p.ID, u.cfg.Theme)
+	}
+	theme := p.neovimTheme()
+	if theme.Background != 0x1e1e1e || theme.Selection != 0x264f78 || theme.Keyword != 0x569cd6 ||
+		theme.String != 0xce9178 || theme.Number != 0xb5cea8 || theme.Comment != 0x6a9955 || theme.Muted != 0xa6a6a6 {
+		t.Fatalf("unexpected Visual Studio editor colors: %+v", theme)
+	}
+	dispatchSelector(u, tcell.KeyEnter, 0)
+	loaded, err := config.Load(path)
+	if err != nil || loaded.Theme != p.ID {
+		t.Fatalf("saved theme = %q, err = %v", loaded.Theme, err)
+	}
+}
+
 func TestThemePreviewCancelAndSavePreserveWorkspace(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	u := New(path, config.Config{Profiles: []config.Profile{{Name: "db", Folder: "DEV", Engine: "postgres", Host: "localhost", User: "u", CredentialID: "secret-id"}}})
